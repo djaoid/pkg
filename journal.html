@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crypto Track Record</title>
+<link rel="icon" href="/journal-icon.svg">
+<style>
+:root{--bg:#09090a;--p:#111113;--ln:#232327;--tx:#ececef;--mu:#8b8b95;--or:#ee7424;--ok:#2fbf71;--ko:#e5484d;--bl:#5aa9e6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px}
+button,input{font:inherit}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.sub{color:var(--mu);font-size:12px;margin-top:3px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{border:0;border-radius:18px;padding:7px 15px;background:var(--or);color:#fff;font-weight:600;cursor:pointer}
+.pill.all{background:#2a2a2e;box-shadow:0 0 0 1px var(--ln)}
+.pill.on{box-shadow:0 0 0 2px var(--tx)}
+.btn{border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:7px;padding:8px 13px;cursor:pointer}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
+details{background:var(--p);border:1px solid var(--ln);border-radius:8px;margin:16px 0}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--or);margin-right:8px}
+details[open] summary::before{content:"▾"}
+.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0 16px 16px}
+.gs div{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:9px 11px}
+.gs b{display:block;font-size:18px;margin-top:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px}
+.charts{background:var(--p);border-radius:10px;overflow:hidden;border:1px solid var(--ln)}
+.ch{position:relative;background:#2a2a2d}
+.ch.dd{background:#1c2430}.ch.rt{background:#1d1d20}
+canvas{display:block;width:100%;height:100%}
+.tip{position:absolute;display:none;background:#0b0b0c;border:1px solid var(--ln);border-radius:6px;padding:6px 9px;font-size:12px;pointer-events:none;white-space:nowrap}
+h2{font-size:12px;color:var(--mu);margin:2px 0 12px;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{color:var(--mu);font-weight:500;font-size:11px;text-align:right;padding:8px 6px}
+td{text-align:right;padding:10px 6px;border-top:1px solid var(--ln)}
+th:first-child,td:first-child{text-align:left}
+td.pf{color:var(--or)}
+.hm{display:grid;grid-template-columns:44px repeat(13,minmax(0,1fr));gap:4px;margin-top:6px}
+.hm span{font-size:10.5px;color:var(--mu);display:flex;align-items:center;justify-content:center;min-height:28px}
+.hm i{display:block;height:32px;border-radius:6px;background:#1a1a1c}
+.hm span.y{justify-content:flex-start;color:var(--tx);font-weight:600}
+.mask .sens{filter:blur(6px);user-select:none}
+.mask .hm i{opacity:.8}
+.fm{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;margin-top:24px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fg label{display:grid;gap:4px;color:var(--mu);font-size:12px}
+input,select{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:8px 9px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.m{color:var(--mu);font-size:12px}
+.gl{display:grid;grid-template-columns:120px 1fr auto auto;gap:10px;padding:7px 0;border-top:1px solid var(--ln);align-items:center}
+.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.note{color:var(--mu);font-size:11.5px;margin-top:18px}
+@media(max-width:860px){.main{grid-template-columns:1fr}body{padding:12px}}
+</style>
+</head>
+<body class="mask" id="b">
+<div class="top">
+  <div><h1 id="ttl">Crypto Track Record</h1><div class="sub" id="sub"></div></div>
+  <div class="ctl" id="yrs"></div>
+  <div class="ctl">
+    <button class="pill" id="sens">Afficher données sensibles</button>
+    <label class="btn" style="cursor:pointer">Importer CSV<input id="file" type="file" accept=".csv,.txt" hidden></label><button class="btn" id="exp">Exporter CSV</button><a class="btn" href="/" style="text-decoration:none">← Crypto</a>
+  </div>
+</div>
+<details id="gdet"><summary>STATISTIQUES GLOBALES</summary><div class="gs sens" id="gs"></div></details>
+<div class="main">
+  <div class="charts">
+    <div class="ch" style="height:300px"><canvas id="c1"></canvas><div class="tip" id="tip"></div></div>
+    <div class="ch rt" style="height:100px"><canvas id="c2"></canvas></div>
+    <div class="ch dd" style="height:130px"><canvas id="c3"></canvas></div>
+  </div>
+  <div>
+    <h2>ÉVOLUTION ANNUELLE</h2>
+    <table id="tb"></table>
+    <h2 style="margin-top:26px">HEATMAP MENSUELLE (R PAR MOIS)</h2>
+    <div class="hm" id="hm"></div>
+  </div>
+</div>
+<section class="fm" id="an"></section>
+<section class="fm">
+  <h2>NOTER UN TRADE</h2>
+  <div class="fg">
+    <label>Date et heure<input id="fdt" type="datetime-local"></label>
+    <label>Crypto<input id="fp" list="cl" placeholder="BTC/USDT" autocapitalize="characters"><datalist id="cl"><option>BTC/USDT<option>ETH/USDT<option>SOL/USDT<option>BNB/USDT<option>XRP/USDT<option>DOGE/USDT</datalist></label>
+    <label>Sens<select id="fd"><option>Long<option>Short</select></label>
+    <label>Feu vert à l’entrée<select id="ff"><option value="">Inconnu<option value="g">Vert<option value="a">Orange<option value="r">Rouge</select></label>
+    <label>Stratégie / raison d’entrée<input id="fy" maxlength="60"></label>
+    <label>Entrée<input id="fe" inputmode="decimal"></label>
+    <label>Stop<input id="fs" inputmode="decimal"></label>
+    <label>Sortie<input id="fo" inputmode="decimal"></label>
+    <label>…ou R directement<input id="fr" inputmode="decimal" placeholder="ex. 2.4 ou -1"></label>
+    <label>Note (facultatif)<input id="fn" maxlength="200"></label>
+  </div>
+  <div class="ctl" style="margin-top:10px"><button class="btn pri" id="add">Ajouter le trade</button><span class="m" id="fcalc"></span><span id="msg" role="status"></span></div>
+  <div id="tl" style="margin-top:12px"></div>
+</section>
+<p class="note" id="note"></p>
+<script>
+const $=s=>document.querySelector(s),MO=["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+let ALL=[],year=0;
+let TR=[];
+async function api(body){
+  try{const r=await fetch("/api/journal",body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined),j=await r.json();
+    if(!r.ok){msg(j.error||"Erreur",1);return false}
+    TR=j.trades;ALL=TR.map(t=>Object.assign({},t,{d:new Date(t.ts*1000)}));if(year&&!ALL.some(t=>t.d.getFullYear()===year))year=0;render();return true}
+  catch(e){msg("Serveur injoignable.",1);return false}}
+function msg(t,bad){const m=$("#msg");m.textContent=t;m.style.color=bad?"#ff6b6b":"var(--ok)"}
+function parseCSV(t){
+  const L=t.trim().split(/\r?\n/),sep=L[0].includes(";")?";":",",h=L[0].toLowerCase().split(sep).map(x=>x.trim());
+  const ix=k=>h.findIndex(x=>k.some(y=>x===y||x.includes(y))),di=ix(["date","jour"]),ri=ix(["r","result","résultat"]);
+  if(di<0)throw 0;const g=(c,k)=>{const i=ix(k);return i<0?"":(c[i]||"").trim()};
+  const o=[];L.slice(1).forEach(l=>{const c=l.split(sep),d=new Date(c[di].trim());if(isNaN(d))return;
+    o.push({ts:d.getTime()/1000,pair:g(c,["pair","paire","symbol","actif"]),side:g(c,["side","sens","dir"]),entry:g(c,["entry","entrée","entree"]),stop:g(c,["stop"]),exit:g(c,["exit","sortie"]),fv:g(c,["fv","feu"]),setup:g(c,["setup","strat"]),r:ri<0?"":(c[ri]||"").trim()})});
+  if(!o.length)throw 0;return o}
+const sel=()=>year?ALL.filter(t=>t.d.getFullYear()===year):ALL;
+const sum=a=>a.reduce((x,t)=>x+t.r,0);
+const pf=a=>{const w=sum(a.filter(t=>t.r>0)),l=-sum(a.filter(t=>t.r<0));return l?w/l:0};
+const f=(v,n=2)=>v.toFixed(n);
+function setup(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext("2d");x.scale(d,d);x.clearRect(0,0,r.width,r.height);return[x,r.width,r.height]}
+function yearTicks(x,T,W,H,L,R){x.fillStyle="#d9d9de";x.font="600 11px Georgia,serif";x.textAlign="center";
+  const ys=[...new Set(T.map(t=>t.d.getFullYear()))];
+  ys.forEach(y=>{const i=T.findIndex(t=>t.d.getFullYear()===y),px=L+(R-L)*i/Math.max(1,T.length-1);x.fillText(y,Math.min(R-8,Math.max(L+10,px+12)),H-5);x.strokeStyle="rgba(255,255,255,.08)";x.setLineDash([3,4]);x.beginPath();x.moveTo(px,18);x.lineTo(px,H-16);x.stroke();x.setLineDash([])})}
+function equity(){const T=sel(),[x,W,H]=setup($("#c1")),L=40,R=W-10,B=H-18;
+  x.fillStyle="#e8e8ec";x.font="700 13px Georgia,serif";x.textAlign="center";x.fillText("Equity cumulée (R) · échelle masquée",W/2,18);
+  if(T.length<2){x.fillStyle="#8b8b95";x.font="13px system-ui";x.fillText("La courbe apparaît dès que tu as 2 trades.",W/2,H/2);return}let c=0;const P=T.map(t=>c+=t.r),mx=Math.max(...P,1),mn=Math.min(0,...P);
+  const X=i=>L+(R-L)*i/(P.length-1),Y=v=>B-(B-34)*(v-mn)/(mx-mn);
+  yearTicks(x,T,W,H,L,R);
+  const g=x.createLinearGradient(0,34,0,B);g.addColorStop(0,"#ee7424");g.addColorStop(1,"#bb4d0e");
+  x.fillStyle=g;x.beginPath();x.moveTo(X(0),B);P.forEach((v,i)=>x.lineTo(X(i),Y(v)));x.lineTo(X(P.length-1),B);x.fill();
+  x.strokeStyle="#ff9a4d";x.lineWidth=1.2;x.beginPath();P.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  const cv=$("#c1");cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),i=Math.max(0,Math.min(P.length-1,Math.round((e.clientX-r.left-L)/(R-L)*(P.length-1)))),t=T[i],tp=$("#tip");
+    tp.style.display="block";tp.innerHTML=`${t.d.getFullYear()} · trade #${i+1}${t.pair?" · "+t.pair:""}<br>R : <b class="sens" style="color:${t.r<0?"#ff6b6b":"#6fe39a"}">${f(t.r)}</b>`;
+    tp.style.left=Math.min(r.width-130,Math.max(4,e.clientX-r.left+12))+"px";tp.style.top=Math.max(22,e.clientY-r.top-48)+"px"};
+  cv.onmouseleave=()=>$("#tip").style.display="none"}
+function bars(){const T=sel(),[x,W,H]=setup($("#c2")),L=40,R=W-10,m=H/2+8;
+  x.fillStyle="#e8e8ec";x.font="700 12px Georgia,serif";x.textAlign="center";x.fillText("R par trade",W/2,14);
+  if(!T.length)return;const mx=Math.max(...T.map(t=>Math.abs(t.r)),1),w=Math.max(1,(R-L)/T.length-.4);
+  T.forEach((t,i)=>{x.fillStyle=t.r>=0?"#5f9e4e":"#c93d3d";const h=Math.abs(t.r)/mx*(H/2-22),px=L+(R-L)*i/T.length;x.fillRect(px,t.r>=0?m-h:m,w,h)})}
+function dd(){const T=sel(),[x,W,H]=setup($("#c3")),L=40,R=W-10,B=H-18;
+  x.fillStyle="#e8e8ec";x.font="700 12px Georgia,serif";x.textAlign="center";x.fillText("Drawdown (R) · échelle masquée",W/2,14);
+  if(T.length<2)return;let c=0,pk=0;const D=T.map(t=>{c+=t.r;pk=Math.max(pk,c);return c-pk}),mn=Math.min(...D,-1);
+  yearTicks(x,T,W,H,L,R);
+  x.fillStyle="#5aa9e6";x.beginPath();x.moveTo(L,24);D.forEach((v,i)=>x.lineTo(L+(R-L)*i/(D.length-1),24+(B-24)*(v/mn)));x.lineTo(R,24);x.fill()}
+function tables(){const T=sel(),ys=[...new Set(ALL.map(t=>t.d.getFullYear()))];
+  $("#tb").innerHTML="<tr><th>ANNÉE</th><th>TRADES</th><th>WIN RATE</th><th>PROFIT FACTOR</th><th>NET R</th></tr>"+
+   ys.map(y=>{const a=ALL.filter(t=>t.d.getFullYear()===y);return`<tr><td>${y}</td><td>${a.length}</td><td>${f(a.filter(t=>t.r>0).length/a.length*100,1)}%</td><td class="pf">${f(pf(a))}</td><td class="sens">${f(sum(a),1)}</td></tr>`}).join("");
+  const M={};ALL.forEach(t=>{const k=t.d.getFullYear()+"-"+t.d.getMonth();M[k]=(M[k]||0)+t.r});
+  const col=v=>v==null?"#1a1a1c":v>=0?`hsl(115 ${35+Math.min(45,v*5)}% ${24+Math.min(14,v*1.6)}%)`:`hsl(0 ${45+Math.min(35,-v*6)}% ${30+Math.min(10,-v)}%)`;
+  let h="<span></span>"+MO.map(m=>`<span>${m}</span>`).join("")+"<span>An</span><span class='y'>Moy.</span>";
+  for(let m=0;m<12;m++){const v=ys.map(y=>M[y+"-"+m]).filter(x=>x!=null);h+=`<i class="sens" style="background:${v.length?col(sum2(v)/v.length):col()}"></i>`}
+  h+="<i></i>";
+  ys.forEach(y=>{h+=`<span class="y">${y}</span>`;let tot=0,any=0;for(let m=0;m<12;m++){const v=M[y+"-"+m];if(v!=null){tot+=v;any=1}h+=`<i class="sens" style="background:${col(v)}"></i>`}h+=`<i class="sens" style="background:${col(any?tot:null)}"></i>`});
+  $("#hm").innerHTML=h}
+const sum2=a=>a.reduce((x,v)=>x+v,0);
+function stats(){const T=sel();if(!T.length){$("#gs").innerHTML="";return}
+  let c=0,pk=0,md=0;T.forEach(t=>{c+=t.r;pk=Math.max(pk,c);md=Math.min(md,c-pk)});
+  const k=[["Trades",T.length],["Win rate",f(T.filter(t=>t.r>0).length/T.length*100,1)+"%"],["Profit factor",f(pf(T))],["Net R",f(sum(T),1)],["R moyen",f(sum(T)/T.length)],["Drawdown max",f(md,1)+" R"]];
+  $("#gs").innerHTML=k.map(([a,b])=>`<div><span style="color:var(--mu)">${a}</span><b>${b}</b></div>`).join("")}
+function head(){if(!ALL.length){$("#ttl").textContent="Crypto Track Record";$("#sub").textContent="Aucun trade pour l’instant";$("#yrs").innerHTML="";$("#note").textContent="Ajoute ton premier trade ci-dessous : la courbe, les statistiques et la heatmap se remplissent toutes seules.";return}const ys=[...new Set(ALL.map(t=>t.d.getFullYear()))],a=ALL[0].d,b=ALL[ALL.length-1].d;
+  $("#ttl").textContent=`Crypto Track Record · ${ys[0]} → ${ys[ys.length-1]}`;
+  const mn=new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric"});
+  $("#sub").textContent=`${ALL.length} trades · ${ys.length} année${ys.length>1?"s":""} · ${mn.format(a)} → ${mn.format(b)}`;
+  $("#yrs").innerHTML=`<button class="pill all${year?"":" on"}" data-y="0">Tout</button>`+ys.map(y=>`<button class="pill${year===y?" on":""}" data-y="${y}">${y}</button>`).join("");
+  $("#note").textContent=""}
+function grp(T,fn){const m={};T.forEach(t=>{const k=fn(t);(m[k]=m[k]||[]).push(t)});return Object.entries(m)}
+function anTable(title,rows){if(!rows.length)return"";
+  return`<div><h2>${title}</h2><table><tr><th></th><th>Trades</th><th>Win rate</th><th>R moyen</th><th>Net R</th></tr>${rows.map(([k,a])=>`<tr><td>${String(k).replace(/[<>&]/g,"")}</td><td>${a.length}</td><td>${f(a.filter(t=>t.r>0).length/a.length*100,0)} %</td><td class="sens">${f(sum(a)/a.length)}</td><td class="sens">${f(sum(a),1)}</td></tr>`).join("")}</table></div>`}
+function analysis(){const T=sel(),el=$("#an");if(T.length<5){el.style.display="none";return}el.style.display="";
+  const FV={g:"Vert",a:"Orange",r:"Rouge"},JS=["Dim.","Lun.","Mar.","Mer.","Jeu.","Ven.","Sam."];
+  let Ls=0,mx=0;T.forEach(t=>{Ls=t.r<0?Ls+1:0;mx=Math.max(mx,Ls)});
+  el.innerHTML=`<h2>CE QUI MARCHE POUR TOI</h2><div class="m" style="margin-bottom:10px">Pire série de pertes : ${mx} trade${mx>1?"s":""}. Avec peu de trades, ces chiffres sont peu fiables : attends d’en avoir une trentaine par ligne.</div><div class="ag">`+
+  anTable("Selon le feu vert à l’entrée",["g","a","r"].map(k=>[FV[k],T.filter(t=>t.fv===k)]).filter(x=>x[1].length))+
+  anTable("Par crypto",grp(T,t=>t.pair||"—").sort((a,b)=>sum(b[1])-sum(a[1])))+
+  anTable("Par sens",grp(T,t=>t.side))+
+  anTable("Par jour",grp(T,t=>JS[t.d.getDay()]).sort((a,b)=>JS.indexOf(a[0])-JS.indexOf(b[0])))+
+  anTable("Par stratégie",grp(T.filter(t=>t.setup),t=>t.setup))+"</div>"}
+function render(){head();stats();equity();bars();dd();tables();list();analysis()}
+$("#yrs").onclick=e=>{const b=e.target.closest("button");if(b){year=+b.dataset.y;render()}};
+$("#sens").onclick=()=>{const m=$("#b").classList.toggle("mask");$("#sens").textContent=m?"Afficher données sensibles":"Masquer données sensibles"};
+$("#file").onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();
+  r.onload=async()=>{try{const rows=parseCSV(r.result);if(await api({op:"import",rows}))msg(rows.length+" lignes lues.")}catch(_){msg("CSV illisible : il faut au moins une colonne « date » et une colonne « R » (ou entrée, stop, sortie).",1)}e.target.value=""};r.readAsText(fl)};
+const val=id=>$("#"+id).value;
+function liveR(){const en=parseFloat(val("fe").replace(",",".")),st=parseFloat(val("fs").replace(",",".")),ou=parseFloat(val("fo").replace(",",".")),R=val("fr");
+  $("#fcalc").textContent=R?"":(isFinite(en)&&isFinite(st)&&isFinite(ou)&&en!==st)?"R calculé : "+f((ou-en)/Math.abs(en-st)*(val("fd")==="Short"?-1:1)):""}
+["fe","fs","fo","fr","fd"].forEach(i=>$("#"+i).addEventListener("input",liveR));
+$("#add").onclick=async()=>{const d=val("fdt");
+  if(await api({op:"add",ts:d?new Date(d).getTime()/1000:"",pair:val("fp"),side:val("fd"),entry:val("fe"),stop:val("fs"),exit:val("fo"),r:val("fr"),note:val("fn"),fv:val("ff"),setup:val("fy")})){
+    ["fp","fe","fs","fo","fr","fn","fy"].forEach(i=>$("#"+i).value="");liveR();msg("Trade ajouté.")}};
+function list(){const L=ALL.slice(-20).reverse();
+  $("#tl").innerHTML=L.length?L.map(t=>`<div class="gl"><span class="m">${t.d.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</span><span>${(t.pair||"—").replace(/[<>&]/g,"")} <span class="m">${t.side}</span></span><b class="sens" style="color:${t.r<0?"#ff6b6b":"#6fe39a"}">${t.r>0?"+":""}${f(t.r)} R</b><button class="btn" data-del="${t.id}" aria-label="Supprimer ce trade">✕</button></div>`).join(""):'<div class="m">Rien pour l’instant.</div>'}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b&&confirm("Supprimer ce trade ?"))api({op:"delete",id:b.dataset.del})});
+$("#exp").onclick=()=>{const rows=["date,pair,side,entry,stop,exit,r,fv,setup"].concat(ALL.map(t=>[t.d.toISOString(),t.pair,t.side,t.entry??"",t.stop??"",t.exit??"",t.r,t.fv||"",(t.setup||"").replace(/,/g,";")].join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download="journal-trades.csv";a.click()};
+addEventListener("resize",()=>{equity();bars();dd()});
+api();fetch("/api/crypto").then(r=>r.json()).then(j=>{if(j.verdict)$("#ff").value=j.verdict}).catch(()=>{});
+</script>
+<script>
+(()=>{const q=new URLSearchParams(location.search);if(!q.get("pair"))return;
+const set=(id,v)=>{const e=document.getElementById(id);if(e&&v)e.value=v};
+set("fp",q.get("pair"));set("fd",q.get("side"));set("fe",q.get("entry"));set("fs",q.get("stop"));set("ff",q.get("fv"));set("fy","Radar");
+const e=document.getElementById("fp");if(e){const d=e.closest("details");if(d)d.open=true;e.scrollIntoView({block:"center"})}})();
+</script>
+</body>
+</html>

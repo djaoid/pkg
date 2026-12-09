@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090a;--p:#111113;--ln:#232327;--tx:#ececef;--mu:#8b8b95;--or:#ee7424;--up:#1d4d3c;--dn:#5a2733;--ne:#4b5870;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,summary,textarea{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.top{display:flex;align-items:center;gap:12px;padding:9px 16px;flex-wrap:wrap}
+.top h1{font:700 18px Inter;margin:0;letter-spacing:-.3px}
+.seg{display:flex;border:1px solid var(--ln);border-radius:7px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:6px 14px;color:var(--mu);background:var(--p)}.seg button[aria-selected=true]{color:var(--tx);box-shadow:inset 0 -2px var(--or)}
+.search{flex:1;min-width:140px;max-width:380px;background:var(--p);border:1px solid var(--ln);color:var(--tx);padding:7px 12px;border-radius:7px}
+.pill{border:1px solid #b9642f;border-radius:6px;padding:6px 12px;font-weight:500;background:var(--p)}.pill.b{border-color:#2fa36b}.pill.s{border-color:#c0452f}
+.cb{color:var(--mu);font-size:12px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:3px 10px}
+.live{margin-left:auto;color:var(--mu);font-size:12px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#e0a02f}.dot.on{background:#2fbf71;box-shadow:0 0 6px #2fbf71}
+#pairs{display:flex;border-bottom:1px solid var(--ln);overflow-x:auto;scrollbar-width:none;min-height:46px;align-items:center}
+.pr{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;white-space:nowrap;color:#b8b8c1;font-weight:500}
+.pr:hover{background:var(--p)}.pr small{font-size:11.5px}.u{color:#3dd68c}.d{color:#ff6b6b}
+.fl{width:17px;height:17px;border-radius:50%;object-fit:cover;vertical-align:middle}.pr .fl+.fl{margin-left:-11px}
+.ws{flex:1;min-height:0;display:grid;grid-template-columns:1.02fr 1fr;gap:6px;padding:6px}
+.col{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.p{background:var(--p);border:1px solid var(--ln);border-radius:6px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.p.sel{border-color:var(--or)}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 12px;flex-wrap:wrap}.ph b{font-weight:600;font-size:14.5px}
+.ph .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.ph select,.ph input,.f select,.f input,textarea{background:var(--bg);color:#c4c4cc;border:1px solid var(--ln);border-radius:5px;padding:5px 8px}
+.btn{all:unset;cursor:pointer;padding:4px 9px;border:1px solid transparent;border-radius:4px;color:var(--mu);font-size:12px}
+.btn:hover{color:var(--tx)}.btn[aria-pressed=true]{border-color:var(--or);color:var(--or);background:#1a120c}.btn.go{border-color:var(--or);color:var(--or)}
+.bd{flex:1;min-height:0;overflow:auto}.tv{overflow:hidden}.pad{padding:4px 14px 14px}
+.hide{display:none!important}.m{color:var(--mu);font-size:12px}
+.dock{display:flex;border:1px solid var(--ln);border-radius:6px;background:var(--p);overflow-x:auto}
+.dock button{all:unset;cursor:pointer;padding:9px 16px;color:var(--mu);font-size:12px;border-top:2px solid transparent;margin-top:-1px;white-space:nowrap}
+.dock button:hover{color:var(--tx)}.dock button[aria-selected=true]{color:var(--tx);border-top-color:var(--or)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{font-weight:500;padding:9px 4px;text-align:center;position:sticky;top:0;background:var(--p);z-index:1;white-space:nowrap}
+th .fl{margin-right:6px}th.l,td.n{text-align:left;padding-left:14px}
+td{padding:0;text-align:center;border-top:1px solid var(--bg)}td.n{white-space:nowrap;padding:6px 12px 6px 14px}td.n.s{padding-left:34px;color:#cfcfd6}
+.c{display:block;width:100%;border:0;border-left:1px solid var(--bg);padding:7px 2px;background:var(--ne);color:#fff;font-weight:500;cursor:pointer}
+.c.u{background:var(--up)}.c.d{background:var(--dn)}.c.a{cursor:default}.c:not(.a):hover{filter:brightness(1.15)}
+.tg{all:unset;cursor:pointer;color:var(--mu);margin-right:9px;width:12px;display:inline-block}
+.lg{display:flex;gap:16px;flex-wrap:wrap;padding:0 14px 6px;font-size:12px}.lg span{display:flex;align-items:center;gap:5px;color:#c4c4cc}.lg i{width:14px;height:2px;display:inline-block}
+.cv{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}
+.tb th{position:static;background:none;color:var(--mu);font-weight:500;padding:6px 10px;text-align:right}.tb td{padding:8px 10px;text-align:right;border-top:1px solid var(--ln)}.tb th:first-child,.tb td:first-child{text-align:left}
+.ret{display:grid;grid-template-columns:90px 1fr 80px 210px;gap:10px;align-items:center;margin:9px 0}
+.rb{height:10px;background:var(--dn);border-radius:5px;overflow:hidden}.rb i{display:block;height:100%;background:#2e8f68}
+.rt td{padding:4px;border:0}.rt input{width:72px;text-align:center}.rt input[type=date]{width:136px}
+.idea{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln);cursor:pointer;flex-wrap:wrap}.idea:hover{background:#17171a}
+.chip{padding:2px 9px;border-radius:10px;font-size:11.5px;background:var(--ne)}.chip.u{background:var(--up);color:#fff}.chip.d{background:var(--dn);color:#fff}.chip.w{background:#6b4a14;color:#fff}
+.f{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px}.f label{display:flex;flex-direction:column;gap:3px;color:var(--mu);font-size:12px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 12px}.kp div{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px 10px}.kp b{display:block;font-size:16px}
+.jl{display:grid;grid-template-columns:70px 60px 1fr 1fr 70px 1.2fr 90px;gap:6px;padding:7px 0;border-top:1px solid var(--ln);align-items:center}
+.dd{position:relative}.dd summary{list-style:none;cursor:pointer;background:var(--bg);border:1px solid var(--ln);border-radius:5px;padding:5px 10px;color:#c4c4cc}
+.dd .mn{position:absolute;z-index:5;top:110%;right:0;background:var(--p);border:1px solid var(--ln);border-radius:6px;padding:8px 12px;display:grid;gap:5px;min-width:130px}
+.mn label{display:flex;gap:8px;align-items:center;cursor:pointer}
+dialog{background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:0}
+dialog::backdrop{background:#000a}#dlg{width:92vw;height:86vh}#dlg[open]{display:flex;flex-direction:column}
+.dh{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--ln)}
+#set{width:min(520px,92vw)}#set .pad{padding:14px 18px}#set input,#set textarea{width:100%;margin:6px 0 12px}
+.dk{filter:invert(.92) hue-rotate(180deg)}
+.cl{font-size:14px}.cl th{position:sticky;top:0;background:var(--p);color:var(--mu);font-size:12.5px;padding:8px 10px;text-align:left;z-index:2}.cl td{padding:9px 10px;border-top:1px solid var(--ln);text-align:left}.cl .dy td{background:#17171a;font-weight:600;padding:7px 12px;border-top:1px solid var(--ln)}.cl .ps{opacity:.45}.cl .nx td{background:#1a120c;border-top:1px solid var(--or)}.cl td.r,.cl th.r{text-align:right}.cl .ev{font-weight:500;color:#e6e6ea}.im{display:inline-flex;gap:3px}.im i{width:7px;height:7px;border-radius:50%;background:#2c2c32}.im.h i{background:#d0453a}.im.m i:nth-child(-n+2){background:#e08a2f}.im.l i:first-child{background:#c9b13a}.nb{padding:9px 14px;background:#17171a;border-bottom:1px solid var(--ln);font-size:13.5px;position:sticky;top:0;z-index:3}
+.ses{display:flex;gap:6px}.ses i{font-style:normal;font-size:11.5px;padding:3px 9px;border:1px solid var(--ln);border-radius:12px;background:var(--p);color:var(--mu)}.ses i.on{color:var(--tx);border-color:#2fa36b}
+.mx td,.mx th{text-align:center!important;padding:6px 4px!important;border:1px solid var(--bg)!important}.mx td:first-child,.mx th:first-child{text-align:left!important;padding-left:10px!important}
+.fv{cursor:pointer;white-space:nowrap}.fv.g{border-color:#2fbf71;color:#3dd68c}.fv.a{border-color:#e0a02f;color:#e8b04a}.fv.r{border-color:#d0453a;color:#ff6b6b}
+.fvl{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none;background:var(--ne)}.fvl.g{background:#2fbf71}.fvl.a{background:#e0a02f}.fvl.r{background:#d0453a}.fvl.big{width:38px;height:38px;margin:0}.fvl.big.g{box-shadow:0 0 14px #2fbf71}
+.fvh{display:flex;gap:14px;align-items:center;padding:10px 0 14px}.fvc{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--ln)}
+.fvn{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--ln)}.fvn time{color:var(--mu);font-size:11.5px;min-width:46px}
+a{color:var(--or)}
+@media(max-width:900px){body{overflow:auto;height:auto}.ws{grid-template-columns:1fr}.p{min-height:440px}.jl{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.top{padding:8px 10px;gap:8px}.search,.ses,#lv,#nxe,.cb{display:none}.top h1{font-size:16px}.ws{display:block;padding:6px 6px 64px}.ws .col{display:none}.ws.m-l .col:first-child,.ws.m-r .col:last-child{display:flex}.view{min-height:calc(100vh - 220px)}.p{min-height:420px}.cl{font-size:12px}.cl th,.cl td{padding:7px 6px}.dock{overflow-x:auto;white-space:nowrap}.ph .r{margin-left:0;flex-wrap:wrap}.pad{padding:4px 10px 12px}#mnav{display:flex}dialog{max-width:96vw}}
+#mnav{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--p);border-top:1px solid var(--ln);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+#mnav button{all:unset;flex:1;text-align:center;padding:14px 4px;color:var(--mu);font-weight:600;cursor:pointer}#mnav button[aria-selected=true]{color:var(--or);box-shadow:inset 0 2px var(--or)}
+.fcl{display:grid;gap:8px;padding:12px 14px}.fcr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg)}
+.fcr b{flex:1}.fcr small{color:var(--mu)}.fcr .btn{border-color:var(--or);color:var(--or)}.fcf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--ln)}
+.scs{padding:12px 14px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.scs b{font-size:15px}
+.scm{padding:2px 10px;border-radius:12px;border:1px solid var(--ln)}.scm.on{background:var(--up)}.scm.off{background:var(--dn)}.scm.mix{background:var(--ne)}
+.sct{width:100%;border-collapse:collapse}.sct th{color:var(--mu);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--ln)}.sct td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+.sct th:first-child,.sct td:first-child{text-align:left}.sct small{color:var(--mu)}.scbar{position:relative;width:120px;height:10px;background:var(--bg);border-radius:5px;display:inline-block;vertical-align:middle}
+.scbar i{position:absolute;top:0;bottom:0;border-radius:5px}.scbar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mu)}
+.scg{color:#5fd39a}.scr{color:#ee6b7b}.scbd{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--ln)}.scbd.in{background:var(--up)}.scbd.out{background:var(--dn)}
+.scv0{border-radius:10px;padding:16px 18px;border:1px solid var(--ln)}.scv0 h2{margin:0 0 4px;font-size:21px}.scv0 p{margin:0;color:#d6d6dc}.scv0.on{background:var(--up)}.scv0.off{background:var(--dn)}.scv0.mix{background:var(--ne)}
+.sct2{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:12px 0}.tl{border:1px solid var(--ln);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.tl.in{border-color:#2f9e6e}.tl.out{border-color:#b5485a}.tl small{color:var(--mu)}.tl .w{font-size:20px;font-weight:700;margin:4px 0}.tl.in .w{color:#5fd39a}.tl.out .w{color:#ee6b7b}.tl.flat .w{color:var(--mu)}
+.sio{display:grid;gap:6px;margin:4px 0 12px}.sio div{padding:8px 12px;border:1px solid var(--ln);border-radius:8px}.scd{border-top:1px solid var(--ln)}.scd summary{cursor:pointer;padding:10px 14px;color:var(--mu)}
+.rp h3{margin:18px 0 6px;font-size:15px}.rp ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}.rp li{padding:7px 11px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);border-left-width:3px}
+.rp li.g{border-left-color:#2f9e6e}.rp li.r{border-left-color:#b5485a}.rp li.a{border-left-color:var(--or)}.rp li small{display:block;color:var(--mu);margin-top:2px}
+.rp .nt{color:var(--mu);font-size:12px;margin:6px 0 0}.rp .tb{width:100%;border-collapse:collapse;margin-top:8px}.rp .tb th{color:var(--mu);font-weight:500;text-align:right;padding:5px 8px;border-bottom:1px solid var(--ln)}.rp .tb td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--ln)}.rp .tb th:first-child,.rp .tb td:first-child{text-align:left}
+.fb{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:8px;align-items:center;margin:4px 0;font-size:12.5px}.fb .tr{position:relative;height:10px;background:var(--ln);border-radius:5px}.fb .tr:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mu)}.fb .tr i{position:absolute;top:0;height:100%;border-radius:5px}.fb em{font-style:normal;color:var(--mu);text-align:right}
+#fed{position:fixed;right:14px;bottom:14px;width:460px;min-width:320px;max-width:96vw;max-height:90vh;overflow:auto;resize:both;z-index:60;background:var(--p);border:1px solid var(--or);border-radius:10px;box-shadow:0 8px 30px #000b;display:flex;flex-direction:column}#fed[hidden]{display:none}
+#fdh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ln);cursor:move;touch-action:none;position:sticky;top:0;background:var(--p);z-index:1}
+#fed.min .fdb{display:none}.fdb{padding:8px 10px 12px;display:grid;gap:8px}.fdv{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.fdv iframe{width:100%;height:100%;border:0}
+.fdc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fdc input[type=text]{flex:1;min-width:120px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+#fed h4{margin:4px 0 0;font-size:13px}#fed ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:170px;overflow:auto}#fed li{padding:6px 9px;border:1px solid var(--ln);border-left:3px solid var(--ln);border-radius:6px;background:var(--bg)}#fed li.k{border-left-color:var(--or)}#fed li.hawk{border-left-color:#2f9e6e}#fed li.dove{border-left-color:#b5485a}#fed li small{display:block;color:var(--mu)}
+#fed .btn[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+@media(max-width:900px){#fed{right:8px;left:8px;bottom:64px;width:auto;max-height:78vh}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Global Terminal</h1>
+  <div class="seg" id="seg" role="tablist" aria-label="Classe d'actifs"><button data-c="fx">Forex</button><button data-c="crypto">Crypto</button><button data-c="stocks">Actions</button></div>
+  <input class="search" id="q" placeholder="Rechercher un symbole… (Entrée)" aria-label="Rechercher un symbole">
+  <span class="pill" id="pill">— NEUTRE</span><span class="pill fv" id="fv" role="button" tabindex="0" title="Feu vert macro + géopolitique">🚦 …</span>
+  <div class="ses" id="ses"></div><span class="cb" id="nxe" role="button" tabindex="0" style="cursor:pointer;white-space:nowrap" title="Prochaine annonce majeure (impact élevé) : cliquer pour ouvrir le calendrier">⏱ …</span><span id="lv" class="m" style="font-size:12px;white-space:nowrap"></span><span class="cb hide" id="fng"></span><span class="cb hide" id="dom"></span>
+  <button class="btn" id="fdb" title="Fed en direct (vidéo) + traduction vocale + phrases clés pour le rapport">🎙 Fed</button><button class="btn" id="chb" title="Charts : graphiques, tracés et plans de trade" onclick="location.href='/charts'">📈 Charts</button><button class="btn" id="hubb" title="Gains crypto (minuteurs et suivi)" onclick="location.href='/hub'">💰</button><button class="btn" id="txb" title="Probabilités de taux des banques centrales" onclick="location.href='/taux'">📊 Taux</button><button class="btn" id="rpb" title="Rapport du jour : comprendre où en est le marché">📰 Rapport</button><button class="btn" id="scb" title="Rotation par secteur : où va l'argent">Secteurs</button><button class="btn" id="fcb" title="Faucets crypto : sites dans des fenêtres flottantes" aria-label="Faucets">$</button><button class="btn" id="kbtn" title="Calculateur de position (C)">🧮</button><button class="btn" id="snd" title="Alertes sonores (prix et changements de biais)" aria-pressed="false">🔕</button><button class="btn" id="gear" title="Réglages" aria-label="Réglages">⚙</button>
+  <div class="live"><span class="dot" id="dot"></span><span id="st">Connexion…</span></div>
+</div>
+<div id="pairs" aria-label="Cours en direct"></div>
+<div class="ws m-r">
+ <div class="col">
+  <div class="view" data-g="L" id="v-rate"><section class="p" style="flex:1"><div class="ph"><b>Banques centrales et taux</b><span class="m">Taux · réunions · discours · ton hawkish / dovish</span></div><div class="bd pad" id="rate"></div></section></div>
+  <div class="view" data-g="L" id="v-infl"><section class="p" style="flex:1"><div class="ph"><b>Inflation US</b><span class="m">FRED (Fed de Saint-Louis) · CPI, PCE et anticipations du marché</span></div><div class="bd pad" id="infl">Chargement…</div></section></div>
+  <div class="view" data-g="L" id="v-fxo"><section class="p" style="flex:1"><div class="ph"><b>Vue d’ensemble Forex</b></div><div class="bd tv" id="wf"></div></section></div>
+  <div class="view" data-g="L" id="v-mkt"><section class="p" style="flex:1"><div class="ph"><b>Vue d’ensemble du marché</b></div><div class="bd tv" id="wm"></div></section></div>
+  <div class="view" data-g="L" id="v-bias">
+    <section class="p" style="flex:1.15"><div class="ph"><b>Suivi du biais (Smart Bias)</b><div class="r"><button class="btn hide" id="wled">✎ Liste de suivi</button><select aria-label="Mode"><option>Scanner</option></select><select id="wk" aria-label="Semaine"></select></div></div><div class="bd"><table id="bias"></table></div></section>
+    <section class="p" style="flex:1"><div class="ph"><b id="stt">Force</b><span class="m" id="bp"></span><div class="r" id="tf"></div></div>
+      <div class="lg" id="lg"></div><div class="cv" id="cvw"><canvas id="cs" aria-label="Graphique de force"></canvas></div><div class="bd tv hide" id="csw"></div></section>
+  </div>
+  <div class="view" data-g="L" id="v-cot"><section class="p" style="flex:1"><div class="ph"><b>Positionnement COT</b><div class="r"><span class="m" id="cotd"></span><button class="btn" id="cotr">↻ Actualiser</button></div></div><div class="bd pad" id="cot"></div></section></div>
+  <div class="view" data-g="L" id="v-der"><section class="p" style="flex:1"><div class="ph"><b>Produits dérivés</b><span class="m">Binance Futures · chaque minute</span></div><div class="bd pad" id="der"></div></section></div>
+  <div class="view" data-g="L" id="v-ret"><section class="p" style="flex:1"><div class="ph"><b>Positionnement Retail</b></div><div class="bd pad" id="ret"></div></section></div>
+  <div class="view" data-g="L" id="v-hm"><section class="p" style="flex:1"><div class="ph"><b>Matrice macro</b><span class="m" id="hmsub"></span></div><div class="bd pad" id="hm"></div></section></div>
+  <div class="view" data-g="L" id="v-scr"><section class="p" style="flex:1"><div class="ph"><b>Filtre d’actions</b></div><div class="bd tv" id="wsc"></div></section></div>
+  <div class="view" data-g="L" id="v-hot"><section class="p" style="flex:1"><div class="ph"><b>Valeurs en vue</b></div><div class="bd tv" id="wh"></div></section></div>
+  <div class="dock" id="dockL" role="tablist"></div>
+ </div>
+ <div class="col">
+  <div class="view" data-g="R" id="v-fv"><section class="p" style="flex:1"><div class="ph"><b>🚦 Feu vert</b><span class="m">Macro + géopolitique · mis à jour toutes les 15 s</span></div><div class="bd pad" id="fvb"></div></section></div>
+  <div class="view" data-g="R" id="v-news"><section class="p" style="flex:1"><div class="ph"><b>Fil d’actualités</b></div><div class="bd tv" id="wn"></div></section></div>
+  <div class="view" data-g="R" id="v-cal"><section class="p sel" style="flex:1"><div class="ph"><b>Calendrier économique</b>
+    <div class="r"><span id="imp"><button class="btn" data-i="1,2,3" aria-pressed="false">Tout</button> <button class="btn" data-i="3" aria-pressed="true">Élevé</button> <button class="btn" data-i="2" aria-pressed="false">Moyen</button> <button class="btn" data-i="1" aria-pressed="false">Faible</button></span>
+    <button class="btn" id="cjump" title="Aller au prochain événement">Prochain ▸</button><button class="btn" id="cpast" title="Afficher / masquer les événements passés" aria-pressed="true">Passés</button><button class="btn" id="ctv" title="Changer de source">Investing ↗</button><button class="btn" id="inv" title="Mode sombre / clair (vue Investing)" aria-pressed="true">◐</button>
+    <details class="dd"><summary id="ddt">USD</summary><div class="mn" id="mn"></div></details></div></div>
+    <div class="bd tv" id="wc" style="display:flex;flex-direction:column"></div></section></div>
+  <div class="view" data-g="R" id="v-ideas"><section class="p" style="flex:1"><div class="ph"><b>Idées de trade</b><span class="m" id="ideasub"></span></div><div class="bd pad" id="ideas"></div></section></div>
+  <div class="view" data-g="R" id="v-earn"><section class="p" style="flex:1"><div class="ph"><b>Résultats</b><span class="m">Prochains résultats de ta watchlist (Finnhub)</span></div><div class="bd pad" id="earn"></div></section></div>
+  <div class="view" data-g="R" id="v-jr"><section class="p" style="flex:1"><div class="ph"><b>Journal et risque</b></div><div class="bd pad">
+    <div class="f"><label>Capital<input id="cap" type="number" value="1000" style="width:90px"></label><label>Risque %<input id="rk" type="number" value="1" step="0.25" style="width:70px"></label><label>Entrée<input id="ce" type="number" step="any" style="width:100px"></label><label>Stop<input id="cs2" type="number" step="any" style="width:100px"></label><span class="m" id="csz" style="align-self:center">Entrée + stop → taille de position</span></div>
+    <form class="f" id="jf"><label>Actif<input name="c" required list="cl" style="width:90px" placeholder="BTC"><datalist id="cl"></datalist></label><label>Sens<select name="s"><option>Long</option><option>Short</option></select></label><label>Entrée<input name="e" type="number" step="any" required style="width:95px"></label><label>Stop<input name="x" type="number" step="any" required style="width:95px"></label><label>Sortie<input name="o" type="number" step="any" style="width:95px" placeholder="ouvert"></label><label>Note<input name="n" style="width:120px"></label><button class="btn go">Ajouter</button></form>
+    <div id="js"></div><div id="jlist"></div></div></section></div>
+  <div class="dock" id="dockR" role="tablist"></div>
+ </div>
+</div>
+<div id="mnav"><button data-m="m-l" aria-selected="false">📊 Analyse</button><button data-m="m-r" aria-selected="true">📅 Calendrier · Feu vert</button></div>
+<div id="fed" hidden role="dialog" aria-label="Fed en direct">
+ <div id="fdh"><b>🎙 Fed en direct</b><span class="m" id="fds"></span><span style="flex:1"></span><button class="btn" id="fdm" title="Réduire / agrandir">—</button><button class="btn" id="fdx" aria-label="Fermer">✕</button></div>
+ <div class="fdb">
+  <div class="fdv"><iframe id="fdf" title="Fed en direct" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="fdc"><button class="btn" id="fdr" aria-pressed="false">🎤 Traduire</button>
+   <label class="m"><input type="checkbox" id="fdo" checked> Voix FR</label>
+   <label class="m"><input type="checkbox" id="fdd" checked> Baisser le son d’origine</label>
+   <label class="m" title="Évite que la voix française soit réécoutée par le micro et traduite à son tour"><input type="checkbox" id="fdp" checked> Pause d’écoute pendant la voix</label></div>
+  <div class="fdc"><input type="text" id="fdw" value="Fed" aria-label="Orateur" style="max-width:110px" title="Qui parle (apparaît dans le rapport)"><input type="text" id="fdu" placeholder="Lien YouTube de la conférence (vide = direct de la chaîne Fed)" inputmode="url"><button class="btn" id="fdg">OK</button></div>
+  <div class="fdc"><a class="btn" id="fdy" target="_blank" rel="noopener">Chaîne YouTube ↗</a><button class="btn" id="fdn" title="Efface les phrases de la session">Effacer</button><button class="btn" id="fdz" title="Ouvre le terminal dans ton navigateur (Edge/Chrome) : la reconnaissance vocale y marche">Ouvrir dans le navigateur</button></div>
+  <div class="m" id="fdi" role="status"></div>
+  <details class="m"><summary>Comment le micro entend la vidéo ?</summary><p>La page ne peut pas écouter le son de YouTube directement : elle écoute le micro de ton PC. Sur Windows : Paramètres → Système → Son → Plus de paramètres → Enregistrement → clic droit « Mixage stéréo » → Activer, puis « Définir par défaut » (ou utilise VB-Cable). Sinon, mets le son sur les haut-parleurs et approche le micro. L’écoute est en anglais ; la traduction part en français.</p></details>
+  <h4>Traduction en direct</h4><ul id="fdl"><li class="m">Appuie sur « Traduire » quand la conférence commence.</li></ul>
+  <h4>Phrases clés <span class="m">(elles alimentent la conclusion du rapport)</span></h4><ul id="fdk"><li class="m">Aucune pour l’instant.</li></ul>
+ </div></div>
+<dialog id="dlg"><div class="dh"><b id="dt">Graphique</b><button class="btn" id="dx" aria-label="Fermer">✕</button></div><div id="dc" style="flex:1;min-height:0"></div></dialog>
+<dialog id="rp" style="width:min(820px,96vw);max-height:92vh;overflow:auto"><div class="dh"><b>📰 Rapport du jour</b><span class="m" id="rpd" style="margin-left:10px"></span><span style="flex:1"></span><button class="btn" id="rpt" title="Envoyer ce rapport sur Telegram">✈ Telegram</button><button class="btn" id="rpx" aria-label="Fermer">✕</button></div>
+<div id="rpv" class="rp" style="padding:14px">Chargement…</div></dialog>
+<dialog id="sc" style="width:min(780px,96vw);max-height:92vh;overflow:auto"><div class="dh"><b>Où est l'argent ?</b><button class="btn" id="scx" aria-label="Fermer">✕</button></div>
+<div id="scv" style="padding:14px">Chargement…</div>
+<details class="scd"><summary>Voir le détail par secteur boursier (avancé)</summary><div style="padding:6px 14px;overflow-x:auto"><table class="sct"><thead><tr><th>Secteur</th><th>Force vs S&amp;P 500 (5 j)</th><th>1 j</th><th>5 j</th><th>1 mois</th><th title="Volume des 5 derniers jours / moyenne 20 jours">Volume</th><th>Flux estimé</th></tr></thead><tbody id="sct"></tbody></table></div></details></dialog>
+<dialog id="fc" style="min-width:min(460px,94vw)"><div class="dh"><b>$ Faucets crypto</b><button class="btn" id="fcx" aria-label="Fermer">✕</button></div>
+<p class="m" style="padding:10px 14px 0;margin:0">Chaque site s'ouvre dans une fenêtre flottante du terminal : tu te connectes, tu cliques et tu réclames comme dans un navigateur. Ta connexion est gardée.</p>
+<div class="fcl" id="fcl"></div>
+<div class="fcf"><button class="btn go" id="fca">Tout ouvrir</button><button class="btn" id="fcc">Tout fermer</button><label class="m"><input type="checkbox" id="fct"> Toujours au-dessus</label></div></dialog>
+<dialog id="set"><div class="dh"><b>Réglages</b><button class="btn" id="sx" aria-label="Fermer">✕</button></div><div class="pad">
+  <label for="fk">Clé Finnhub (gratuite) — prix et signaux actions en direct</label>
+  <input id="fk" type="password" placeholder="Colle ta clé ici" autocomplete="off">
+  <p class="m">Crée-la en 1 minute sur <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>. Elle reste uniquement dans ton navigateur.</p>
+  <label for="wl">Watchlist actions (8 maximum, séparées par des virgules)</label>
+  <textarea id="wl" rows="2"></textarea>
+  <label for="al">Alertes de prix (une par ligne ou séparées par des virgules, ex. EURUSD&gt;1.0850, BTC&lt;60000)</label><textarea id="al" rows="2"></textarea>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
+  <b>🔔 Alertes Telegram sur ton téléphone</b>
+  <p class="m">1) Dans Telegram, cherche <b>@BotFather</b>, envoie <b>/newbot</b> et copie le jeton. 2) Ouvre ton nouveau bot et envoie-lui <b>/start</b>. 3) Colle le jeton ici, enregistre, puis « Détecter mon chat ». Les alertes partent tant que l'application (ou le mode « en fond ») tourne.</p>
+  <label for="tgt">Jeton du bot <span class="m" id="tgh"></span></label><input id="tgt" type="password" autocomplete="off" placeholder="123456:ABC…">
+  <label for="tgc">Chat ID</label><input id="tgc" placeholder="rempli par « Détecter mon chat »">
+  <div class="f"><button class="btn" id="tgd" type="button">Détecter mon chat</button><button class="btn" id="tgx" type="button">Envoyer un test</button><span class="m" id="tgm"></span></div>
+  <div class="f" style="flex-direction:column;align-items:flex-start;gap:6px">
+   <label style="flex-direction:row;gap:0"><input type="checkbox" id="tga" style="width:auto;margin:0 6px 0 0"> Annonce publiée (Actuel vs Prévision)</label>
+   <label style="flex-direction:row;gap:0"><input type="checkbox" id="tgf" style="width:auto;margin:0 6px 0 0"> Changement du feu vert</label>
+   <label style="flex-direction:row;gap:0"><input type="checkbox" id="tgp" style="width:auto;margin:0 6px 0 0"> Prix qui touche un niveau</label>
+  </div>
+  <label for="tgi">Annonces à envoyer</label><select id="tgi" style="margin-bottom:10px"><option value="High">Impact élevé seulement</option><option value="Medium">Moyen et élevé</option></select>
+  <label for="tgb">Prévenir X minutes avant une annonce élevée (0 = jamais)</label><input id="tgb" type="number" min="0" max="60" style="width:90px">
+  <label for="tgl">Niveaux de prix Forex (ex. EURUSD&gt;1.0850, USDJPY&lt;150) — ✓ = déjà touché</label><textarea id="tgl" rows="2"></textarea>
+  <div id="tgg" class="m"></div>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:14px 0">
+  <b>📱 Accès depuis ton téléphone</b>
+  <p class="m">Ton téléphone doit être sur le même Wi-Fi que ce PC. Active, redémarre l'application, puis scanne le QR code. Au premier lancement, Windows demande d'autoriser le réseau : choisis « Réseaux privés ». Le code protège l'accès ; ne le partage pas.</p>
+  <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mbo" style="width:auto;margin:0"> Autoriser l'accès depuis mon téléphone</label>
+  <div id="mbi" class="m" style="margin:8px 0"></div>
+  <button class="btn" id="mbn" type="button">Nouveau code</button>
+  <button class="btn go" id="ssave">Enregistrer</button> <button class="btn" id="sclear">Effacer la clé</button></div></dialog>
+<script>
+var READY=false;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const FX=['USD','EUR','GBP','CAD','AUD','NZD','JPY','CHF'],CC={USD:'us',EUR:'eu',GBP:'gb',JPY:'jp',CHF:'ch',AUD:'au',CAD:'ca',NZD:'nz'};
+const CR=['BTC','ETH','SOL','BNB','XRP','ADA','DOGE','LINK'],CR_ALL=[...CR,'AVAX','DOT','LTC','TRX'];
+const PAL=['#ee6a2c','#d0342c','#5eead4','#4caf50','#3b6cf0','#f5c518','#8b6cf0','#e94f9a'];
+const P28='EURUSD GBPUSD AUDUSD NZDUSD USDJPY USDCHF USDCAD EURGBP EURJPY EURCHF EURAUD EURCAD EURNZD GBPJPY GBPCHF GBPAUD GBPCAD GBPNZD AUDJPY AUDCHF AUDCAD AUDNZD NZDJPY NZDCHF NZDCAD CADJPY CADCHF CHFJPY'.split(' ');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=(v,d=2)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const px=v=>v>=100?fr(v,2):v>=1?fr(v,3):fr(v,5);
+const ema=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map((v,i)=>(e=i?v*k+e*(1-k):v))};
+const J2=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+/* état */
+let cls=load('mt_cls','fx'),WL=load('mt_wl',['AAPL','MSFT','NVDA','TSLA','AMZN','GOOGL','META','SPY']),FKEY=load('mt_fkey','');
+let T={},DER={},MOM={},D=null,SN={},FXP=null,fxSrv=false,COT=load('mt_cot',{}),cotAt=load('mt_cotat',0),ST={},REC={},MET={},ERN={};
+let tf='TD',hx=null,wk,BI=load('mt_bias3',{}),OPEN={f:false,b:true,m:true},J=load('mt_cjournal',[]),built={},curL='bias',curR='cal',gen=0,timers=[],sock=null,tickKey='',wmode='';
+const assets=()=>cls==='fx'?FX:cls==='crypto'?CR:WL.slice(0,8);
+const colorOf=a=>PAL[assets().indexOf(a)%PAL.length];
+const icon=(a,c=cls)=>c==='fx'?`<img class="fl" src="https://flagcdn.com/w40/${CC[a]}.png" alt="" loading="lazy">`:
+ `<img class="fl" src="${c==='crypto'?`https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color/${a.toLowerCase()}.png`:`https://financialmodelingprep.com/image-stock/${a}.png`}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const FUNDS={fx:['Inflation','Employment','Growth','Monetary Policy'],crypto:['Narrative','Adoption','Tokenomics','Macro'],stocks:['Earnings','Valuation','Growth','Macro']};
+const BANKS={fx:['Goldman Sachs','Credit Agricole','Ing','Nomura','Mufg','Unicredit','Citibank','Hsbc'],crypto:[],stocks:['Goldman Sachs','JPMorgan','Morgan Stanley','Bank of America','Citi','UBS']};
+const AUTO={fx:[['Strength','st'],['COT','cot']],crypto:[['Trend 24h','trend'],['Momentum 1h','mom'],['Funding','fund'],['Long/Short','ls'],['Open Interest','oi']],stocks:[['Trend 24h','trend'],['Analysts','an'],['52W Range','rng']]};
+const LBL={Employment:'Emploi',Growth:'Croissance','Monetary Policy':'Politique monétaire',Narrative:'Narratif',Earnings:'Résultats',Valuation:'Valorisation',Strength:'Force','Trend 24h':'Tendance 24 h','Momentum 1h':'Momentum 1 h',Funding:'Funding (financement)','Open Interest':'Intérêt ouvert (OI)',Analysts:'Analystes','52W Range':'Range 52 sem.'};
+const VAL=[0,1,-1],NAMES=['Neutre','Haussier','Baissier'],CLS=['','u','d'];
+const TABS={fx:{L:[['rate','Banques centrales et taux'],['infl','Inflation US'],['fxo','Vue d’ensemble Forex'],['bias','BIAS Fondamental'],['cot','Positionnement COT'],['ret','Positionnement Retail'],['hm','Matrice macro']],R:[['fv','Feu vert'],['news','Fil d’actualités'],['cal','Calendrier'],['ideas','Idées de trade'],['jr','Journal et risque']]},
+ crypto:{L:[['mkt','Vue d’ensemble du marché'],['infl','Inflation US'],['bias','BIAS Fondamental'],['der','Produits dérivés'],['ret','Positionnement Retail']],R:[['fv','Feu vert'],['news','Fil d’actualités'],['cal','Calendrier'],['ideas','Idées de trade'],['jr','Journal et risque']]},
+ stocks:{L:[['mkt','Vue d’ensemble du marché'],['infl','Inflation US'],['bias','BIAS Fondamental'],['scr','Filtre d’actions'],['hot','Valeurs en vue']],R:[['fv','Feu vert'],['news','Fil d’actualités'],['cal','Calendrier'],['ideas','Idées de trade'],['earn','Résultats'],['jr','Journal et risque']]}};
+
+/* Widgets TradingView */
+function mount(id,name,cfg){const h=$(id),c=document.createElement('div');c.className='tradingview-widget-container';c.style.height='100%';
+ const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';
+ const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';s.async=true;
+ s.text=JSON.stringify(Object.assign({colorTheme:'dark',locale:'fr',isTransparent:true,width:'100%',height:'100%'},cfg));c.append(w,s);h.replaceChildren(c)}
+const once=(t,f)=>{const k=cls+':'+t;if(built[k])return;built[k]=1;f()};
+const TVM={fx:'forex',crypto:'crypto',stocks:'stock'};
+function openChart(sym){$('#dt').textContent=sym;$('#dlg').showModal();
+ mount('#dc','advanced-chart',{symbol:sym,interval:'15',theme:'dark',style:'1',timezone:'Etc/UTC',allow_symbol_change:true,withdateranges:true,calendar:false,support_host:'https://www.tradingview.com'})}
+const chartSym=a=>cls==='fx'?(/^XA[UG]/.test(a)?'OANDA:':'FX:')+a:cls==='crypto'?'BINANCE:'+a+'USDT':a;
+$('#q').onkeydown=e=>{let v=e.target.value.trim().toUpperCase();if(e.key==='Enter'&&v){if(!v.includes(':')){v=cls==='fx'&&v.length===6?chartSym(v):cls==='crypto'?'BINANCE:'+(v.endsWith('USDT')?v:v+'USDT'):v}openChart(v);e.target.value=''}};
+$('#dx').onclick=()=>{$('#dlg').close();$('#dc').replaceChildren()};
+
+/* Onglets */
+function show(g,t){if(g==='L')curL=t;else curR=t;$$(`.view[data-g=${g}]`).forEach(v=>v.classList.toggle('hide',v.id!=='v-'+t));
+ $$(`#dock${g} button`).forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));renderView(t)}
+function docks(){['L','R'].forEach(g=>{const d=$('#dock'+g);d.innerHTML=TABS[cls][g].map(([t,l])=>`<button data-t="${t}" aria-selected="false">☆ ${l}</button>`).join('');
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>show(g,b.dataset.t))})}
+function renderView(t){switch(t){
+ case 'infl':inflView();break;
+ case 'rate':once('rate',rateInit);break;
+ case 'fxo':once('fxo',()=>mount('#wf','forex-cross-rates',{currencies:FX}));break;
+ case 'mkt':once('mkt',()=>cls==='crypto'?mount('#wm','crypto-coins-heatmap',{dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true}):
+   mount('#wm','stock-heatmap',{dataSource:'SPX500',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:true,isZoomEnabled:true,hasSymbolTooltip:true}));break;
+ case 'scr':once('scr',()=>mount('#wsc','screener',{market:'america',showToolbar:true,defaultColumn:'overview',defaultScreen:'most_capitalized'}));break;
+ case 'hot':once('hot',()=>mount('#wh','hotlists',{exchange:'US',showChart:true}));break;
+ case 'news':once('news',()=>mount('#wn','timeline',{feedMode:'market',market:TVM[cls],displayMode:'regular'}));break;
+ case 'cal':once('cal',cal);break;
+ case 'bias':setTimeout(draw,0);break;
+ case 'hm':hmView();break;case 'cot':cotView();break;case 'der':derView();break;case 'ret':retView();break;
+ case 'fv':fvView();break;case 'ideas':ideas();break;case 'earn':earnView();break;case 'jr':jr();break}}
+
+/* Barre de prix */
+function tickRow(){const el=$('#pairs');let html='';
+ if(cls==='crypto'){html=CR_ALL.map(c=>{const t=T[c];return `<button class="pr" data-s="${c}">${icon(c)}<span>${c}</span>${t?`<small class="${t.c>=0?'u':'d'}">${px(t.p)} ${t.c>=0?'▲':'▼'}${Math.abs(t.c).toFixed(2)}%</small>`:''}</button>`}).join('')}
+ else if(cls==='fx'&&fxSrv&&FXP){html=['AUDCAD','USDCHF','CHFJPY','GBPJPY','NZDCAD','AUDUSD','USDJPY','AUDCHF','EURCHF','EURUSD','GBPUSD','EURJPY'].map(p=>{const x=FXP[p];return `<button class="pr" data-s="${p}">${icon(p.slice(0,3))}${icon(p.slice(3))}<span>${p}</span>${x?`<small class="${x.c>=0?'u':'d'}">${x.p} ${x.c>=0?'▲':'▼'}${Math.abs(x.c).toFixed(2)}%</small>`:''}</button>`}).join('')}
+ else if(cls==='stocks'&&FKEY&&Object.keys(ST).length){html=[...new Set([...WL,'SPY','QQQ','DIA','IWM'])].map(s=>{const t=ST[s];return `<button class="pr" data-s="${s}">${icon(s)}<span>${s}</span>${t&&t.p?`<small class="${(t.dp||0)>=0?'u':'d'}">${px(t.p)} ${(t.dp||0)>=0?'▲':'▼'}${Math.abs(t.dp||0).toFixed(2)}%</small>`:''}</button>`}).join('')}
+ if(html){tickKey=cls+':b';el.innerHTML=html;$$('#pairs .pr').forEach(b=>b.onclick=()=>openChart(chartSym(b.dataset.s)))}
+ else if(tickKey!==cls+':w'){tickKey=cls+':w';const sy=cls==='fx'?['AUDCAD','USDCHF','CHFJPY','GBPJPY','NZDCAD','AUDUSD','USDJPY','EURUSD','GBPUSD','EURJPY'].map(p=>({proName:'FX:'+p,title:p})):
+   [...WL.map(s=>({proName:s,title:s})),{proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'FOREXCOM:NSXUSD',title:'Nasdaq 100'},{proName:'INDEX:CAC40',title:'CAC 40'}];
+  mount('#pairs','ticker-tape',{displayMode:'compact',showSymbolLogo:true,symbols:sy})}}
+let dirty=false;const sched=()=>{if(dirty)return;dirty=true;setTimeout(()=>{dirty=false;tickRow();if(curL==='der')derView()},1000)};
+const status=(on,msg)=>{$('#dot').className='dot'+(on?' on':'');$('#st').textContent=msg};
+
+/* Signaux automatiques et score */
+function sig(a){
+ if(cls==='fx'){const n=COT[a]&&COT[a].net,cv=n?(Math.sign(n[n.length-1])+Math.sign(n.length>1?n[n.length-1]-n[n.length-2]:0))/2:null;
+  return{st:SN[a]==null?null:(SN[a]>.25?1:SN[a]<-.25?-1:0),cot:cv==null?null:(cv>.4?1:cv<-.4?-1:0)}}
+ if(cls==='crypto'){const t=T[a],d=DER[a]||{},m=MOM[a];
+  return{trend:t?(t.c>1?1:t.c<-1?-1:0):null,mom:m==null?null:m,fund:d.fr==null?null:(d.fr>0.0003?-1:d.fr<-0.0001?1:0),ls:d.long==null?null:(d.long>0.70?-1:d.long<0.50?1:0),oi:d.oi24==null||!t?null:(d.oi24>2?Math.sign(t.c):0)}}
+ const s=ST[a],r=REC[a],m=MET[a],tot=r?r.strongBuy+r.buy+r.hold+r.sell+r.strongSell:0,an=tot?(2*r.strongBuy+r.buy-r.sell-2*r.strongSell)/tot:null,pos=s&&m&&s.p&&m.hi>m.lo?(s.p-m.lo)/(m.hi-m.lo):null;
+ return{trend:s&&s.dp!=null?(s.dp>1?1:s.dp<-1?-1:0):null,an:an==null?null:(an>0.9?1:an<0.2?-1:0),rng:pos==null?null:(pos>0.8?1:pos<0.2?-1:0)}}
+const gv=(r,a)=>(((BI[cls]||{})[wk])||{})[r+'|'+a]||0;
+const sumR=(rows,a)=>Math.sign(rows.reduce((x,r)=>x+VAL[gv(r,a)],0));
+const man=a=>sumR(FUNDS[cls],a),bnk=a=>sumR(BANKS[cls],a);
+function chips(a){const s=sig(a);
+ if(cls==='fx')return[['Force',SN[a]??null],['COT',s.cot],['Biais',Math.sign(man(a)+bnk(a))]];
+ if(cls==='crypto'){const dd=[s.fund,s.ls,s.oi].filter(v=>v!=null);return[['Tendance',s.trend],['Momentum',s.mom],['Dérivés',dd.length?Math.sign(dd.reduce((x,y)=>x+y,0)):null],['Biais',man(a)],['Force',SN[a]??null]]}
+ return[['Tendance',s.trend],['Analystes',s.an],['Range',s.rng],['Biais',Math.sign(man(a)+bnk(a))]]}
+const score=a=>chips(a).reduce((t,[,v])=>t+(v||0),0);
+
+/* Smart Bias Tracker */
+const mon=d=>{d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);d.setHours(12,0,0,0);return d};
+const WEEKS=[...Array(8)].map((_,i)=>{const d=mon(new Date());d.setDate(d.getDate()-7*i);return d});
+const wl=d=>{const e=new Date(d);e.setDate(e.getDate()+6);const f=n=>n.getMonth()+1;return d.getMonth()===e.getMonth()?`${d.getDate()}-${e.getDate()}/${f(e)}/${e.getFullYear()}`:`${d.getDate()}/${f(d)}-${e.getDate()}/${f(e)}/${e.getFullYear()}`};
+const wkey=d=>d.toISOString().slice(0,10);wk=wkey(WEEKS[0]);
+$('#wk').innerHTML=WEEKS.map(d=>`<option value="${wkey(d)}">${wl(d)}</option>`).join('');$('#wk').onchange=e=>{wk=e.target.value;rb();ideas()};
+function tip(a,k){const t=T[a],d=DER[a]||{},s=ST[a],r=REC[a],m=MET[a];
+ if(cls==='fx')return k==='st'&&SN[a]!=null?'Force relative '+fr(SN[a],2):k==='cot'&&COT[a]?'Net '+COT[a].net[COT[a].net.length-1]:'';
+ if(cls==='crypto')return k==='trend'&&t?fr(t.c)+' % (24h)':k==='mom'?'EMA20 / EMA50 (1h)':k==='fund'&&d.fr!=null?fr(d.fr*100,4)+' % / 8h':k==='ls'&&d.long!=null?fr(d.long*100,0)+' % long':k==='oi'&&d.oi24!=null?'OI 24h '+fr(d.oi24,1)+' %':'';
+ return k==='trend'&&s&&s.dp!=null?fr(s.dp)+' %':k==='an'&&r?`Achat ${r.strongBuy+r.buy} / Neutre ${r.hold} / Vente ${r.sell+r.strongSell}`:k==='rng'&&s&&m&&m.hi>m.lo?fr((s.p-m.lo)/(m.hi-m.lo)*100,0)+' % du range 52 sem.':''}
+function rb(){const A=assets(),F=FUNDS[cls],B=BANKS[cls],U=AUTO[cls],S={};A.forEach(a=>S[a]=sig(a));
+ const th=v=>v>=1?1:v<=-1?2:0,sg=v=>v>0?1:v<0?2:0;
+ const cell=(s,r,a,t)=>`<td><button class="c ${CLS[s||0]}${r?'':' a'}" ${r?`data-r="${esc(r)}" data-c="${a}"`:`tabindex="-1" title="${esc(t||'')}"`}>${s==null?'—':NAMES[s]}</button></td>`;
+ const sub=(l,fn)=>`<tr><td class="n s">${LBL[l]||l}</td>${A.map(fn).join('')}</tr>`,grp=(l,k,fn)=>`<tr><td class="n"><button class="tg" data-x="${k}" aria-expanded="${OPEN[k]}" aria-label="${l}">${OPEN[k]?'⌄':'›'}</button>${l}</td>${A.map(fn).join('')}</tr>`;
+ let h=`<thead><tr><th class="l">Indicateurs</th>${A.map(a=>`<th>${icon(a)}${a}</th>`).join('')}</tr></thead><tbody>`;
+ h+=grp('Données fondamentales','f',a=>cell(sg(man(a))));if(OPEN.f)h+=F.map(r=>sub(r,a=>cell(gv(r,a),r,a))).join('');
+ if(B.length){h+=grp('Avis des banques','b',a=>cell(sg(bnk(a))));if(OPEN.b)h+=B.map(r=>sub(r,a=>cell(gv(r,a),r,a))).join('')}
+ const au=a=>U.map(x=>S[a][x[1]]).filter(v=>v!=null).reduce((x,y)=>x+y,0);
+ h+=grp('Données de marché','m',a=>cell(th(au(a))));if(OPEN.m)h+=U.map(x=>sub(x[0],a=>cell(S[a][x[1]],null,a,tip(a,x[1])))).join('');
+ h+=`<tr><td class="n"><b>Biais global</b></td>${A.map(a=>cell(th(au(a)+man(a)+bnk(a)))).join('')}</tr></tbody>`;
+ $('#bias').innerHTML=h;
+ $$('#bias [data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r+'|'+b.dataset.c;((BI[cls]=BI[cls]||{})[wk]=BI[cls][wk]||{})[k]=((BI[cls][wk][k]||0)+1)%3;save('mt_bias3',BI);rb();ideas()});
+ $$('#bias .tg').forEach(b=>b.onclick=()=>{OPEN[b.dataset.x]=!OPEN[b.dataset.x];rb()})}
+
+/* Force / performance : graphique */
+const TFS=['TD','TW','8H','1D','5D','7D','1M','3M'];
+$('#tf').innerHTML=TFS.map(t=>`<button class="btn" data-t="${t}" aria-pressed="${t===tf}">${t}</button>`).join('')+'<button class="btn" id="dl" title="Télécharger le graphique (PNG)" aria-label="Télécharger le graphique">⤓</button>';
+$$('#tf [data-t]').forEach(b=>b.onclick=()=>{tf=b.dataset.t;$$('#tf [data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));loadStrength()});
+$('#dl').onclick=()=>{if(!D)return;$('#cs').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='strength-'+tf+'.png';a.click()})};
+function strMode(mode,key){$('#cvw').classList.toggle('hide',mode!=='canvas');$('#lg').classList.toggle('hide',mode!=='canvas');$('#csw').classList.toggle('hide',mode==='canvas');$('#tf').classList.toggle('hide',cls==='stocks');
+ if(mode==='widget'&&wmode!==key){wmode=key;key==='fx'?mount('#csw','forex-heat-map',{currencies:FX}):mount('#csw','advanced-chart',{symbol:WL[0],compareSymbols:WL.slice(1,8).map(s=>({symbol:s,position:'SameScale'})),interval:'15',theme:'dark',style:'2',hide_side_toolbar:true,allow_symbol_change:false,calendar:false,support_host:'https://www.tradingview.com'})}
+ if(mode==='canvas')wmode=''}
+function finishStrength(g){if(g!==gen)return;const S=D.series,n=D.t.length,mx=Math.max(1e-9,...assets().map(a=>Math.abs(S[a][n-1])));SN={};assets().forEach(a=>SN[a]=S[a][n-1]/mx);
+ $('#lg').innerHTML=[...assets()].sort((a,b)=>S[b][n-1]-S[a][n-1]).map(a=>`<span><i style="background:${colorOf(a)}"></i>${a} <b class="${S[a][n-1]>=0?'u':'d'}">${S[a][n-1]>0?'+':''}${fr(S[a][n-1],1)}</b> <small class="${mom(S,a,n)>=0?'u':'d'}">${mom(S,a,n)>=0?'▲':'▼'}</small></span>`).join('');bestPair(S,n);strMode('canvas');draw();refresh()}
+const now=()=>Date.now(),H=36e5;
+const TFC={TD:()=>{const n=new Date(),s=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate());return['5m',now()-s<H?now()-24*H:s]},
+ TW:()=>{const n=new Date(),s=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()-(n.getUTCDay()+6)%7);return['15m',now()-s<H?now()-7*24*H:s]},
+ '8H':()=>['5m',now()-8*H],'1D':()=>['5m',now()-24*H],'5D':()=>['15m',now()-120*H],'7D':()=>['15m',now()-168*H],'1M':()=>['1h',now()-720*H],'3M':()=>['4h',now()-2160*H]};
+async function loadStrength(){const g=gen;
+ if(cls==='stocks'){strMode('widget','st');return}
+ if(cls==='fx'){
+  if(tf!=='3M'){try{const j=await J2('/api/data?tf='+tf);if(g!==gen)return;D={t:j.t,series:j.series};FXP=j.pairs;MULTI=j.multi||null;LAST=Date.now();fxSrv=true;status(true,'En direct · serveur local');tickRow();finishStrength(g);return}catch{if(g===gen){fxSrv=false;FXP=null}}}
+  if(['5D','7D','1M','3M'].includes(tf)){try{const days={'5D':8,'7D':10,'1M':32,'3M':93}[tf],iso=d=>d.toISOString().slice(0,10),
+    j=await J2(`https://api.frankfurter.dev/v1/${iso(new Date(now()-days*864e5))}..${iso(new Date())}?base=USD&symbols=EUR,GBP,JPY,CHF,AUD,CAD,NZD`);
+    if(g!==gen)return;const ds=Object.keys(j.rates).sort(),V=ds.map(d=>{const v={USD:1};Object.keys(j.rates[d]).forEach(c=>v[c]=1/j.rates[d][c]);return v}),L=V.map(v=>{const o={};FX.forEach(c=>o[c]=Math.log(v[c]/V[0][c]));return o}),S={};
+    FX.forEach(c=>S[c]=L.map(l=>(l[c]-(FX.reduce((x,y)=>x+l[y],0)-l[c])/7)*100));D={t:ds.map(d=>Date.parse(d+'T12:00:00Z')),series:S};
+    status(fxSrv,fxSrv?'En direct · serveur local':'Données quotidiennes (BCE)');finishStrength(g);return}catch{}}
+  if(g===gen){D=null;status(false,'Intraday : lance lancer.bat pour les courbes en direct');strMode('widget','fx')}return}
+ try{const[iv,st]=TFC[tf](),ks=await Promise.all(CR.map(c=>J2(`https://api.binance.com/api/v3/klines?symbol=${c}USDT&interval=${iv}&startTime=${st}&limit=1000`)));if(g!==gen)return;
+  const n=Math.min(...ks.map(k=>k.length));if(n<2)throw 0;const r=ks.map(k=>{const a=k.slice(-n).map(x=>+x[4]);return a.map(v=>Math.log(v/a[0])*100)}),S={};
+  CR.forEach((c,i)=>S[c]=r[i].map((v,j)=>v-(r.reduce((a,x)=>a+x[j],0)-v)/(CR.length-1)));D={t:ks[0].slice(-n).map(k=>k[0]),series:S};finishStrength(g)}
+ catch{if(g===gen)status(false,'Binance injoignable (réseau ou région)')}}
+const cv=$('#cs');cv.onmousemove=e=>{hx=e.offsetX;draw()};cv.onmouseleave=()=>{hx=null;draw()};addEventListener('resize',()=>draw());
+function draw(){if(!D||!cv.clientHeight)return;const A=assets();if(!A.every(a=>D.series[a]))return;
+ const k=devicePixelRatio||1,W=cv.width=cv.clientWidth*k,Hh=cv.height=cv.clientHeight*k,x=cv.getContext('2d'),S=D.series,t=D.t,n=t.length;
+ const all=A.flatMap(c=>S[c]);let mn=Math.min(...all),mx=Math.max(...all);const raw=(mx-mn)/5||.1,st=[.05,.1,.2,.5,1,2,5,10,20,50,100].find(s=>s>=raw)||100;mn=Math.floor(mn/st)*st;mx=Math.ceil(mx/st)*st;
+ const L=6*k,Rg=96*k,Tp=8*k,Bt=24*k,X=i=>L+i/(n-1)*(W-L-Rg),Y=v=>Tp+(mx-v)/(mx-mn)*(Hh-Tp-Bt);
+ x.clearRect(0,0,W,Hh);x.font=`${11*k}px Inter,sans-serif`;
+ for(let v=mn;v<=mx+1e-9;v+=st){x.strokeStyle='#1d1d22';x.lineWidth=k;x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-Rg,Y(v));x.stroke();x.fillStyle='#8b8b95';x.fillText(fr(v),W-Rg+8*k,Y(v)+4*k)}
+ x.strokeStyle='#9a9aa5';x.beginPath();x.moveTo(L,Y(0));x.lineTo(W-Rg,Y(0));x.stroke();
+ const long=['5D','7D','1M','TW','3M'].includes(tf);x.fillStyle='#8b8b95';
+ for(let i=0;i<6;i++){const j=Math.round(i*(n-1)/5),d=new Date(t[j]);x.fillText(long?d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),Math.min(Math.max(X(j)-18*k,L),W-Rg-50*k),Hh-7*k)}
+ A.forEach(c=>{x.strokeStyle=colorOf(c);x.lineWidth=1.7*k;x.beginPath();S[c].forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()});
+ const e=A.map(c=>({c,y:Y(S[c][n-1]),v:S[c][n-1]})).sort((a,b)=>a.y-b.y),g=17*k;for(let i=1;i<e.length;i++)if(e[i].y-e[i-1].y<g)e[i].y=e[i-1].y+g;
+ e.forEach(o=>{x.fillStyle=colorOf(o.c);x.beginPath();x.roundRect(W-Rg+44*k,o.y-8*k,50*k,16*k,3*k);x.fill();x.fillStyle='#0b0b0c';x.font=`600 ${11*k}px Inter,sans-serif`;x.fillText(fr(o.v),W-Rg+49*k,o.y+4*k)});
+ if(hx!==null){const i=Math.min(n-1,Math.max(0,Math.round((hx*k-L)/(W-L-Rg)*(n-1))));x.strokeStyle='#5a5a64';x.lineWidth=k;x.beginPath();x.moveTo(X(i),Tp);x.lineTo(X(i),Hh-Bt);x.stroke();
+  const rows=[...A].sort((a,b)=>S[b][i]-S[a][i]),bx=X(i)>W/2?X(i)-150*k:X(i)+10*k;x.fillStyle='#17171bf2';x.fillRect(bx,Tp+4*k,140*k,(rows.length+1)*16*k+8*k);
+  x.font=`${11*k}px Inter,sans-serif`;x.fillStyle='#8b8b95';x.fillText(new Date(t[i]).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),bx+8*k,Tp+19*k);
+  rows.forEach((c,r)=>{x.fillStyle=colorOf(c);x.fillText(c+'  '+fr(S[c][i]),bx+8*k,Tp+35*k+r*16*k)})}}
+
+/* ===== FOREX : COT (CFTC), taux, retail manuel ===== */
+const COTC={EUR:'099741',GBP:'096742',JPY:'097741',CHF:'092741',CAD:'090741',AUD:'232741',NZD:'112741',USD:'098662'};
+async function loadCot(force){if(!force&&Date.now()-cotAt<6*H&&Object.keys(COT).length){return}
+ try{const q=new URLSearchParams({$select:'cftc_contract_market_code,report_date_as_yyyy_mm_dd,noncomm_positions_long_all,noncomm_positions_short_all,open_interest_all',$where:`cftc_contract_market_code in(${Object.values(COTC).map(c=>`'${c}'`).join(',')})`,$order:'report_date_as_yyyy_mm_dd DESC',$limit:'96'});
+  const rows=await J2('https://publicreporting.cftc.gov/resource/6dca-aqww.json?'+q),o={};
+  FX.forEach(c=>{const x=rows.filter(w=>w.cftc_contract_market_code===COTC[c]).slice(0,8).reverse();if(x.length)o[c]={d:x[x.length-1].report_date_as_yyyy_mm_dd.slice(0,10),net:x.map(w=>+w.noncomm_positions_long_all-+w.noncomm_positions_short_all),oi:+x[x.length-1].open_interest_all}});
+  if(!Object.keys(o).length)throw 0;COT=o;cotAt=Date.now();save('mt_cot',COT);save('mt_cotat',cotAt)}catch{}refresh()}
+const n0=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:0});
+const spark=a=>{const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1,p=a.map((v,i)=>`${(i/Math.max(1,a.length-1)*86+2).toFixed(1)},${(22-(v-mn)/r*20).toFixed(1)}`).join(' ');return `<svg width="90" height="24" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${a[a.length-1]>=a[0]?'#3dd68c':'#ff6b6b'}" stroke-width="1.6"/></svg>`};
+function cotView(){if(cls!=='fx')return;const have=Object.keys(COT).length;$('#cotd').textContent=have?'Rapport '+COT[Object.keys(COT)[0]].d.split('-').reverse().join('/')+' (données du mardi, publiées le vendredi)':'';
+ if(!have){$('#cot').innerHTML='<p class="m">Données CFTC indisponibles : vérifie ta connexion puis clique sur Refresh.</p>';return}
+ $('#cot').innerHTML='<p class="m">Grands spéculateurs (non-commerciaux) sur les futures de devises : un net long en hausse soutient la devise.</p><table class="tb"><thead><tr><th>Devise</th><th>Position nette</th><th>Δ semaine</th><th>% de l’OI</th><th>8 semaines</th><th>Signal</th></tr></thead><tbody>'+
+ FX.filter(c=>COT[c]).map(c=>{const x=COT[c],n=x.net,l=n[n.length-1],ch=n.length>1?l-n[n.length-2]:0;return `<tr><td>${icon(c)} <b>${c}</b></td><td class="${l>=0?'u':'d'}">${n0(l)}</td><td class="${ch>=0?'u':'d'}">${ch>=0?'+':''}${n0(ch)}</td><td>${x.oi?fr(l/x.oi*100,1)+' %':'—'}</td><td>${spark(n)}</td><td class="m">${l>=0?(ch>=0?'Long, en hausse':'Long, en baisse'):(ch<=0?'Short, en hausse':'Short, en baisse')}</td></tr>`}).join('')+'</tbody></table>'}
+$('#cotr').onclick=()=>loadCot(true).then(cotView);
+const BK={USD:'Fed',EUR:'ECB',GBP:'BoE',JPY:'BoJ',CHF:'SNB',AUD:'RBA',CAD:'BoC',NZD:'RBNZ'};let TR=load('mt_rate',{}),RT=load('mt_ret',{});
+function rateInit(){rateView()}
+async function rateView(){const el=$('#rate');let d=null;try{d=await J2('/api/banques')}catch{}
+ if(!d){el.innerHTML='<p class="m">Serveur local injoignable ou calendrier en cours de chargement… (lance Macro Terminal avec lancer.bat)</p>';return}
+ const dt=ts=>new Date(ts*1e3).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),
+  left=ts=>{const m=Math.round((ts*1e3-Date.now())/6e4);return m<60?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' j'},
+  EX={up:['Hausse attendue ▲','u'],down:['Baisse attendue ▼','d'],hold:['Maintien attendu','']},
+  TN={hawk:['Hawkish ▲','u'],dove:['Dovish ▼','d'],neutral:['Neutre','']},
+  inp=(c,f,v,w)=>`<input type="number" min="0" max="100" data-c="${c}" data-f="${f}" value="${v??''}" style="width:${w||54}px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:5px;padding:4px;text-align:center">`;
+ let h='<p class="m">Taux, réunions et « attendu » lus automatiquement dans le calendrier Investing.com ; ton déduit des déclarations des 48 dernières heures. <b class="u">Hawkish</b> = favorable à la devise (taux hauts), <b class="d">Dovish</b> = défavorable (baisses de taux). Les probabilités chiffrées (ex. <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch</a>) n\'ont pas de source gratuite : saisis-les à la main si tu les veux.</p>';
+ h+='<table class="cl"><thead><tr><th>Banque</th><th class="r">Taux actuel</th><th>Prochaine réunion</th><th>Attendu</th><th class="r">Prévu / Préc.</th><th>Ton</th><th class="r" title="Saisie manuelle">Hausse %</th><th class="r">Maintien %</th><th class="r">Baisse %</th></tr></thead><tbody>';
+ d.banks.forEach(b=>{const t=TR[b.cur]||{},x=EX[b.expected]||['—',''],n=TN[b.tone],nx=b.next;
+  h+=`<tr><td>${icon(b.cur)} <b>${esc(b.cur)}</b> <span class="m">${esc(b.bank)}</span></td><td class="r"><b>${b.rate==null?'—':fr(b.rate)+' %'}</b></td><td>${nx?`${esc(dt(nx.ts))} <span class="m">· dans ${left(nx.ts)}</span>`:'<span class="m">—</span>'}</td><td class="${x[1]}">${x[0]}</td><td class="r m">${nx?esc(nx.forecast||'—')+' / '+esc(nx.previous||'—'):'—'}</td><td><span class="chip ${n[1]}" title="Score ${b.score} · ${b.n} titre(s)">${n[0]}</span></td><td class="r">${inp(b.cur,'h',t.h)}</td><td class="r">${inp(b.cur,'m',t.m)}</td><td class="r">${inp(b.cur,'b',t.b)}</td></tr>`});
+ h+='</tbody></table><p style="margin:16px 0 4px"><b>Résumé du ton (en français)</b></p>';
+ h+=d.banks.map(b=>`<div class="fvn"><span class="chip ${TN[b.tone][1]}">${esc(b.bank)}</span><span>${esc(b.summary)}${b.heads.length?`<div class="m">${b.heads.map(x=>'· '+esc(x)).join('<br>')}</div>`:''}</span></div>`).join('');
+ h+='<p style="margin:16px 0 4px"><b>Discours et réunions à venir</b> <span class="m">(7 jours)</span></p>';
+ h+=d.talks.length?d.talks.map(x=>`<div class="fvn"><time style="min-width:110px">${esc(dt(x.ts))}</time><span class="chip">${esc(x.cur)}</span><span>${esc(x.title)}${x.ts*1e3>Date.now()?` <span class="m">· dans ${left(x.ts)}</span>`:''}</span></div>`).join(''):'<p class="m">Rien de prévu dans les 7 prochains jours.</p>';
+ h+='<p class="m" style="margin-top:14px">Le ton est une estimation automatique par mots-clés sur les titres (FinancialJuice, investingLive) : utile pour repérer un changement, pas une analyse complète.</p>';
+ el.innerHTML=h;$$('#rate input').forEach(i=>i.onchange=()=>{(TR[i.dataset.c]=TR[i.dataset.c]||{})[i.dataset.f]=i.value;save('mt_rate',TR)})}
+setInterval(()=>{if(curL==='rate'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rate input')))rateView()},60000);
+const PR=['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','XAUUSD'];
+function retView(){const el=$('#ret');
+ if(cls==='crypto'){el.innerHTML='<p class="m">Part des comptes en position longue sur Binance Futures (réel, 1 h). Une foule très d\'un côté donne un biais contrarien.</p>'+CR.map(c=>{const d=DER[c]||{},v=d.long==null?null:Math.round(d.long*100),t=v==null?'—':v>=70?'Foule acheteuse → biais contrarien baissier':v<50?'Foule vendeuse → biais contrarien haussier':'Aucun extrême';
+  return `<div class="ret"><b>${icon(c)} ${c}</b><div class="rb"><i style="width:${v??50}%"></i></div><span>${v==null?'—':v+' % long'}</span><span class="m">${t}</span></div>`}).join('');return}
+ if(cls!=='fx'||built['fx:ret'])return;built['fx:ret']=1;
+ const draw2=()=>{el.innerHTML='<p class="m">Saisis la part de positions acheteuses (%) relevée chez ton courtier : une foule très d\'un côté donne un biais contrarien.</p>'+PR.map(p=>{const v=RT[p]??50,t=v>=65?'Foule acheteuse → biais contrarien baissier':v<=35?'Foule vendeuse → biais contrarien haussier':'Aucun extrême';
+  return `<div class="ret"><b>${p}</b><div class="rb"><i style="width:${v}%"></i></div><input type="number" min="0" max="100" value="${v}" data-p="${p}" aria-label="% long ${p}" style="background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:5px;padding:4px"><span class="m">${t}</span></div>`}).join('');
+  el.querySelectorAll('input').forEach(i=>i.onchange=()=>{RT[i.dataset.p]=Math.min(100,Math.max(0,+i.value||0));save('mt_ret',RT);draw2()})};draw2()}
+
+/* ===== CRYPTO : Binance ===== */
+function cryptoWs(g){let w;try{w=new WebSocket('wss://stream.binance.com:9443/stream?streams='+CR_ALL.map(c=>c.toLowerCase()+'usdt@miniTicker').join('/'))}catch{return}sock=w;
+ w.onopen=()=>status(true,'En direct · Binance');w.onmessage=e=>{const d=JSON.parse(e.data).data;if(!d||g!==gen)return;T[d.s.replace('USDT','')]={p:+d.c,c:(+d.c/+d.o-1)*100};sched()};
+ w.onclose=()=>{if(g!==gen)return;status(false,'Reconnexion…');setTimeout(()=>{if(g===gen)cryptoWs(g)},3000)}}
+async function momentum(){const g=gen;await Promise.all(CR.map(async c=>{try{const k=await J2(`https://api.binance.com/api/v3/klines?symbol=${c}USDT&interval=1h&limit=80`),cl=k.map(x=>+x[4]),a=ema(cl,20),b=ema(cl,50),l=cl.length-1;if(g===gen)MOM[c]=a[l]>b[l]&&cl[l]>b[l]?1:a[l]<b[l]&&cl[l]<b[l]?-1:0}catch{}}));refresh()}
+async function derivs(){const g=gen;try{(await J2('https://fapi.binance.com/fapi/v1/premiumIndex')).forEach(x=>{const c=x.symbol.replace('USDT','');if(x.symbol.endsWith('USDT')&&CR.includes(c))(DER[c]=DER[c]||{}).fr=+x.lastFundingRate})}catch{}
+ await Promise.all(CR.map(async c=>{try{const[h,l]=await Promise.all([J2(`https://fapi.binance.com/futures/data/openInterestHist?symbol=${c}USDT&period=1h&limit=25`),J2(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${c}USDT&period=1h&limit=1`)]),d=DER[c]=DER[c]||{};
+  if(h.length>1){const a=+h[0].sumOpenInterestValue,b=+h[h.length-1].sumOpenInterestValue;d.oiv=b;d.oi24=(b/a-1)*100}if(l.length)d.long=+l[0].longAccount}catch{}}));if(g===gen)refresh()}
+function derView(){if(cls!=='crypto')return;$('#der').innerHTML=`<table class="tb"><thead><tr><th>Crypto</th><th>Prix</th><th>24 h</th><th>Funding / 8 h</th><th>Intérêt ouvert</th><th>Δ OI 24 h</th><th>Long</th></tr></thead><tbody>`+CR.map(c=>{const t=T[c],d=DER[c]||{};
+ return `<tr><td>${icon(c)} <b>${c}</b></td><td>${t?px(t.p):'—'}</td><td class="${t&&t.c>=0?'u':'d'}">${t?fr(t.c)+' %':'—'}</td><td class="${d.fr>0?'u':'d'}">${d.fr!=null?fr(d.fr*100,4)+' %':'—'}</td><td>${d.oiv?fr(d.oiv/1e6,0)+' M$':'—'}</td><td class="${d.oi24>=0?'u':'d'}">${d.oi24!=null?fr(d.oi24,1)+' %':'—'}</td><td>${d.long!=null?fr(d.long*100,0)+' %':'—'}</td></tr>`}).join('')+'</tbody></table><p class="m">Funding très positif = longs surchargés (risque de squeeze à la baisse) ; très négatif = shorts surchargés.</p>'}
+async function fng(){try{const d=(await J2('https://api.alternative.me/fng/?limit=1')).data[0];$('#fng').textContent=`Peur et avidité ${d.value} · ${d.value_classification}`}catch{}}
+async function glob(){try{const j=await J2('https://api.coingecko.com/api/v3/global');$('#dom').textContent='BTC.D '+fr(j.data.market_cap_percentage.btc,1)+' %'}catch{}}
+
+/* ===== STOCKS : Finnhub (clé gratuite) ===== */
+const FH='https://finnhub.io/api/v1',fh=p=>J2(`${FH}${p}${p.includes('?')?'&':'?'}token=${encodeURIComponent(FKEY)}`);
+const STK=()=>[...new Set([...WL,'SPY','QQQ','DIA','IWM'])];
+async function stQuotes(){const g=gen;if(!FKEY)return;try{await Promise.all(STK().map(async s=>{const q=await fh('/quote?symbol='+s);if(g!==gen||!q||!q.c)return;ST[s]=Object.assign(ST[s]||{},{p:q.c,pc:q.pc,dp:q.dp,h:q.h,l:q.l})}));if(g===gen){status(true,'En direct · Finnhub');tickRow();refresh()}}
+ catch(e){if(g===gen)status(false,String(e.message)==='401'||String(e.message)==='403'?'Clé Finnhub invalide':'Finnhub indisponible (limite ou réseau)')}}
+async function stSlow(){const g=gen;if(!FKEY)return;const a=new Date().toISOString().slice(0,10),b=new Date(now()+60*864e5).toISOString().slice(0,10);
+ await Promise.all(WL.map(async s=>{try{const r=await fh('/stock/recommendation?symbol='+s);if(r&&r[0]&&g===gen)REC[s]=r[0]}catch{}
+  try{const m=await fh('/stock/metric?symbol='+s+'&metric=all');if(m&&m.metric&&g===gen)MET[s]={hi:m.metric['52WeekHigh'],lo:m.metric['52WeekLow']}}catch{}
+  try{const e=await fh(`/calendar/earnings?from=${a}&to=${b}&symbol=${s}`);if(e&&e.earningsCalendar&&e.earningsCalendar[0]&&g===gen)ERN[s]=e.earningsCalendar[0]}catch{}}));if(g===gen)refresh()}
+function stWs(g){if(!FKEY)return;let w;try{w=new WebSocket('wss://ws.finnhub.io?token='+encodeURIComponent(FKEY))}catch{return}sock=w;
+ w.onopen=()=>STK().forEach(s=>w.send(JSON.stringify({type:'subscribe',symbol:s})));
+ w.onmessage=e=>{if(g!==gen)return;const m=JSON.parse(e.data);if(m.type==='trade'&&m.data){m.data.forEach(x=>{const o=ST[x.s]||(ST[x.s]={});o.p=x.p;if(o.pc)o.dp=(x.p/o.pc-1)*100});sched()}};
+ w.onclose=()=>{if(g===gen)setTimeout(()=>{if(g===gen)stWs(g)},3000)}}
+function earnView(){if(cls!=='stocks')return;if(!FKEY){$('#earn').innerHTML='<p class="m">Ajoute ta clé Finnhub gratuite dans ⚙ pour voir les prochains résultats.</p>';return}
+ const rows=WL.filter(s=>ERN[s]).sort((a,b)=>ERN[a].date.localeCompare(ERN[b].date));
+ $('#earn').innerHTML=rows.length?`<table class="tb"><thead><tr><th>Symbole</th><th>Date</th><th>Dans</th><th>EPS estimé</th></tr></thead><tbody>`+rows.map(s=>{const e=ERN[s],d=Math.ceil((Date.parse(e.date)-now())/864e5);return `<tr><td>${icon(s)} <b>${s}</b></td><td>${e.date.split('-').reverse().join('/')}</td><td class="${d<=7?'d':''}">${d} j</td><td>${e.epsEstimate!=null?fr(e.epsEstimate):'—'}</td></tr>`}).join('')+'</tbody></table>':'<p class="m">Aucun résultat annoncé dans les 60 prochains jours pour ta watchlist (ou données en cours de chargement).</p>'}
+
+/* ===== Calendrier (Investing.com) ===== */
+const CI={USD:'5',EUR:'72,17,22,10,26',GBP:'4',JPY:'35',CHF:'12',AUD:'25',CAD:'6',NZD:'43',CNY:'37'};let imp='3',cs=new Set(['USD']),dark=true;
+$('#mn').innerHTML=Object.keys(CI).map(c=>`<label><input type="checkbox" value="${c}"> ${c}</label>`).join('');
+const syncCs=()=>$$('#mn input').forEach(i=>i.checked=cs.has(i.value));
+var CALD=null,CALV=load('mt_calv','nat');
+const evK=e=>e.country+'|'+e.title+'|'+e.date;
+/* bon / mauvais : convention Forex Factory (meilleur pour la devise = vert) ; chômage, demandes d'allocations, déficit = inversés */
+const NUM=v=>{if(v==null)return null;const m=String(v).replace(/\s/g,'').replace(',','.').match(/^[<>]?(-?\d+(?:\.\d+)?)([%KMBT]?)/i);if(!m)return null;return +m[1]*({K:1e3,M:1e6,B:1e9,T:1e12}[m[2].toUpperCase()]||1)};
+const INV=/unemployment|jobless|claims|claimant|deficit|layoff|redundanc/i;
+const better=(t,a,b)=>{const x=NUM(a),y=NUM(b);if(x==null||y==null||x===y)return 0;return(x>y?1:-1)*(INV.test(t)?-1:1)};
+const ref=e=>NUM(e.forecast)!=null?e.forecast:e.previous;
+const vcell=(v,s,b)=>`<td class="r ${s>0?'u':s<0?'d':''}"${b?' style="font-weight:700"':''}>${esc(v||'—')}${s>0?' ▲':s<0?' ▼':''}</td>`;
+var SHOWP=load('mt_showp',true);
+const loadCal=()=>J2('/api/calendar').then(d=>{if(!CALD)d.forEach(e=>{if(e.actual)FIRED['ac'+evK(e)]=1});CALD=d}).catch(()=>{});
+function cal(){const a=[...cs];$('#ddt').textContent=a.slice(0,2).join(', ')+(a.length>2?` +${a.length-2}`:'');syncCs();
+ $('#ctv').textContent=CALV==='nat'?'Investing ↗':'Natif ↩';$('#cjump').classList.toggle('hide',CALV!=='nat');$('#inv').classList.toggle('hide',CALV==='nat');CALV==='nat'?calNat():calInv()}
+async function calNat(keep,jump){const el=$('#wc');el.style.display='block';el.style.overflow='auto';const top=keep?el.scrollTop:0;
+ if(!CALD){el.innerHTML='<p class="m" style="padding:14px">Chargement du calendrier…</p>';await loadCal()}
+ if(!CALD){el.innerHTML='<p class="m" style="padding:14px">Calendrier natif indisponible : lance l\'application avec lancer.bat (connexion requise) ou clique « Investing ↗ ».</p>';return}
+ const I={High:3,Medium:2,Low:1},ok=imp.split(','),t0=Date.now(),L=CALD.filter(e=>cs.has(e.country)&&ok.includes(String(I[e.impact]||0))&&(SHOWP||Date.parse(e.date)>t0-36e5)).sort((x,y)=>Date.parse(x.date)-Date.parse(y.date)),nx=L.find(e=>Date.parse(e.date)>t0),dn=m=>m<60?`${m} min`:m<1440?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${Math.floor(m/1440)} j`;
+ const td=new Date().toDateString(),ty={};L.forEach(e=>{if(e.actual&&new Date(e.date).toDateString()===td){const q=better(e.title,e.actual,ref(e));if(q){const o=ty[e.country]||(ty[e.country]=[0,0]);o[q>0?0:1]++}}});
+ const tl=Object.keys(ty).length?`<div class="m" style="margin-top:3px">Surprises du jour : ${Object.entries(ty).map(([c,[g,b]])=>`<b>${c}</b> ${g?`<b class="u">${g}▲</b>`:''} ${b?`<b class="d">${b}▼</b>`:''}`).join(' · ')}</div>`:'';
+ let h=nx||tl?`<div class="nb">${nx?`Prochain : <b>${esc(nx.country)}</b> ${esc(nx.ft||nx.title)} <b class="u">dans ${dn(Math.ceil((Date.parse(nx.date)-t0)/6e4))}</b> <span class="m">· prévu ${esc(nx.forecast||'—')} · préc. ${esc(nx.previous||'—')}</span>`:''}${tl}</div>`:'';
+ h+='<table class="cl"><thead><tr><th>Heure</th><th>Devise</th><th>Imp.</th><th>Événement</th><th class="r">Actuel</th><th class="r">Prévision</th><th class="r">Précédent</th></tr></thead><tbody>';let day='';
+ L.forEach(e=>{const d=new Date(e.date),k=d.toDateString();if(k!==day){day=k;h+=`<tr class="dy"><td colspan="7">${esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</td></tr>`}
+  const dt=Math.ceil((d-t0)/6e4),c=I[e.impact]===3?'h':I[e.impact]===2?'m':'l';
+  h+=`<tr class="${d<t0?'ps':''}${e===nx?' nx':''}"><td>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${dt>0&&dt<1440?`<div class="m" style="font-size:11px">${dn(dt)}</div>`:''}</td><td><img class="fl" src="https://flagcdn.com/w40/${CC[e.country]||'cn'}.png" alt=""> <b>${esc(e.country)}</b></td><td><span class="im ${c}"><i></i><i></i><i></i></span></td><td class="ev">${esc(e.ft||e.title)}</td>${vcell(e.actual,better(e.title,e.actual,ref(e)),1)}${vcell(e.forecast,better(e.title,e.forecast,e.previous))}<td class="r m">${esc(e.previous||'—')}</td></tr>`});
+ h+='</tbody></table>'+(L.length?'':'<p class="m" style="padding:14px">Aucun événement pour ces filtres.</p>')+'<p class="m" style="padding:8px 14px">Heures locales · source Investing.com (tous les événements, mise à jour toutes les 20 s) · « Actuel » complété par les flux FinancialJuice / investingLive si Investing a du retard ; Forex Factory en secours.<br><b class="u">Vert ▲</b> = meilleur pour la devise (Actuel vs Prévision, Prévision vs Précédent) · <b class="d">Rouge ▼</b> = moins bon · chômage et allocations chômage inversés.</p>';
+ el.innerHTML=h;const r=el.querySelector('.nx');el.scrollTop=jump||!keep?(r?Math.max(0,r.offsetTop-90):0):top}
+function calInv(){const a=[...cs],q=new URLSearchParams({columns:'exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous',importance:imp,features:'datepicker,timezone',countries:a.map(c=>CI[c]).join(','),calType:'week',lang:'5'}),z=1.2,el=$('#wc');
+ el.style.display='flex';el.style.flexDirection='column';el.style.overflow='hidden';
+ const w=document.createElement('div');w.style.cssText='flex:1;position:relative;overflow:hidden;background:'+(dark?'#0d0d0e':'#fff');
+ const f=document.createElement('iframe');f.src='https://sslecal2.investing.com?'+q;f.title='Calendrier économique Investing.com';f.className=dark?'dk':'';f.style.cssText=`position:absolute;left:0;top:0;border:0;width:${100/z}%;height:${100/z}%;transform:scale(${z});transform-origin:0 0;background:#fff`;w.append(f);
+ const l=document.createElement('div');l.className='m';l.style.padding='4px 10px';l.innerHTML='<a href="https://fr.investing.com/economic-calendar/" target="_blank" rel="noopener">Calendrier économique en temps réel</a> fourni par Investing.com';el.replaceChildren(w,l)}
+$('#cpast').onclick=e=>{SHOWP=!SHOWP;save('mt_showp',SHOWP);e.currentTarget.setAttribute('aria-pressed',SHOWP);calNat(true)};$('#cpast').setAttribute('aria-pressed',SHOWP);
+function calAlerts(){if(!CALD)return;CALD.forEach(e=>{const k='ac'+evK(e);if(!e.actual||FIRED[k])return;FIRED[k]=1;if(!cs.has(e.country)||e.impact==='Low')return;
+ const q=better(e.title,e.actual,ref(e));beep(q>0?988:q<0?330:660,q?3:2);toast(`📊 ${e.country} ${e.ft||e.title} : ${e.actual} (prévu ${e.forecast||'—'}) ${q>0?'▲ meilleur que prévu':q<0?'▼ moins bon que prévu':'= en ligne'}`)})}
+$$('#imp .btn').forEach(b=>b.onclick=()=>{imp=b.dataset.i;$$('#imp .btn').forEach(x=>x.setAttribute('aria-pressed',x===b));cal()});
+$$('#mn input').forEach(i=>i.onchange=()=>{i.checked?cs.add(i.value):cs.delete(i.value);if(!cs.size){cs.add(i.value);i.checked=true}cal()});
+$('#inv').onclick=e=>{dark=!dark;e.currentTarget.setAttribute('aria-pressed',dark);cal()};
+
+/* ===== Idées de trade ===== */
+const arrow=v=>v==null?'—':v>0?'▲':v<0?'▼':'•',kc=v=>v>0?'u':v<0?'d':'';
+function ideas(){const el=$('#ideas');if(!el)return;$('#ideasub').textContent=cls==='fx'?'Strength + COT + Bias':cls==='crypto'?'Trend + Momentum + Derivs + Bias + Strength':'Trend + Analysts + Range + Bias';
+ const A=assets();let h='';
+ if(cls==='fx'){const sc={};A.forEach(a=>sc[a]=chips(a));const tot=a=>score(a);
+  const list=P28.map(p=>{const B=sc[p.slice(0,3)],Q=sc[p.slice(3)],c=B.map(([l,v],i)=>v==null||Q[i][1]==null?null:v-Q[i][1]),t=tot(p.slice(0,3))-tot(p.slice(3)),used=c.filter(v=>v!=null&&v!==0);return{p,c,t,al:used.filter(v=>Math.sign(v)===Math.sign(t)).length,n:used.length}})
+   .filter(x=>Math.abs(x.t)>0.01).sort((a,b)=>Math.abs(b.t)-Math.abs(a.t)||b.al-a.al).slice(0,8);
+  h=`<table class="tb"><thead><tr><th>Devise</th><th>Force</th><th>COT</th><th>Biais</th><th>Total</th></tr></thead><tbody>`+[...A].sort((a,b)=>tot(b)-tot(a)).map(a=>{const c=sc[a],t=tot(a);return `<tr><td>${icon(a)} <b>${a}</b></td>${c.map(([,v])=>`<td class="${kc(v)}">${arrow(v)}</td>`).join('')}<td class="${kc(t)}"><b>${t>0?'+':''}${fr(t,1)}</b></td></tr>`}).join('')+'</tbody></table><p style="margin:14px 0 2px"><b>Paires les plus alignées</b></p>'+
+   (list.length?list.map(x=>`<div class="idea" tabindex="0" data-s="${x.p}"><b class="${x.t>0?'u':'d'}" style="min-width:110px">${x.t>0?'Long':'Short'} ${x.p.slice(0,3)}/${x.p.slice(3)}</b>${['Force','COT','Biais'].map((l,i)=>`<span class="chip ${kc(x.c[i])}">${l} ${arrow(x.c[i])}</span>`).join('')}<span class="m" style="margin-left:auto">${x.al}/${x.n} alignés · score ${fr(Math.abs(x.t),1)}</span></div>`).join(''):'<p class="m">Aucune idée pour l\'instant : remplis le biais ou lance les données.</p>')}
+ else{const list=A.map(a=>{const c=chips(a),t=score(a),used=c.map(x=>x[1]).filter(v=>v!=null&&v!==0);return{a,c,t,al:used.filter(v=>Math.sign(v)===Math.sign(t)).length,n:used.length}}).sort((x,y)=>Math.abs(y.t)-Math.abs(x.t)||y.al-x.al);
+  h=list.map(x=>{const e=ERN[x.a],d=e?Math.ceil((Date.parse(e.date)-now())/864e5):null;return `<div class="idea" tabindex="0" data-s="${x.a}"><b class="${x.t>0?'u':x.t<0?'d':''}" style="min-width:120px">${icon(x.a)} ${Math.abs(x.t)<0.5?'Neutre':x.t>0?'Long':'Short'} ${x.a}</b>${x.c.map(([l,v])=>`<span class="chip ${kc(v)}">${l} ${arrow(v)}</span>`).join('')}${d!=null&&d>=0&&d<=7?`<span class="chip w">⚠ Résultats J-${d}</span>`:''}<span class="m" style="margin-left:auto">${x.al}/${x.n} alignés · score ${fr(x.t,1)}</span></div>`}).join('')}
+ el.innerHTML=h+'<p class="m" style="margin-top:12px">Outil d\'aide à la réflexion, pas un conseil d\'investissement. Gère toujours ton risque.</p>';
+ $$('#ideas .idea').forEach(e=>{const go=()=>openChart(chartSym(e.dataset.s));e.onclick=go;e.onkeydown=k=>{if(k.key==='Enter')go()}})}
+function pill(){const A=assets(),t=cls==='fx'?score('USD'):cls==='crypto'?(score('BTC')+score('ETH'))/2:A.reduce((x,a)=>x+score(a),0)/A.length,p=$('#pill');
+ p.className='pill'+(t>=1?' b':t<=-1?' s':'');p.textContent=(cls==='fx'?'USD ':'')+(t>=1?'▲ HAUSSIER':t<=-1?'▼ BAISSIER':'— NEUTRE')}
+function refresh(){rb();ideas();pill();alerts();if(['cot','der','hm'].includes(curL)||curL==='ret'&&cls==='crypto')renderView(curL);if(curR==='earn')earnView()}
+
+/* ===== Journal et risque ===== */
+function size(){const c=+$('#cap').value,r=+$('#rk').value/100,e=+$('#ce').value,s=+$('#cs2').value;
+ $('#csz').innerHTML=e&&s&&e!==s?`Risque ${fr(c*r)} · Taille ${fr(c*r/Math.abs(e-s),4)} unités · Valeur ${fr(c*r/Math.abs(e-s)*e)}${c*r/Math.abs(e-s)*e>c?' <span class="d">(> capital : levier requis)</span>':''} · Cibles 1:2 ${fr(e+(e-s)*2,4)} · 1:3 ${fr(e+(e-s)*3,4)}`:'Entrée + stop → taille de position'}
+['cap','rk','ce','cs2'].forEach(i=>$('#'+i).oninput=size);
+const rmult=t=>t.o==null?null:(t.o-t.e)*(t.s==='Long'?1:-1)/Math.abs(t.e-t.x);
+function jr(){$('#cl').innerHTML=assets().map(c=>`<option value="${c}">`).join('');
+ const cl=J.map(t=>({...t,r:rmult(t)})).filter(t=>t.r!=null),w=cl.filter(t=>t.r>0),tot=cl.reduce((a,t)=>a+t.r,0),by={};cl.forEach(t=>by[t.c]=(by[t.c]||0)+t.r);const best=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+ const op=J.filter(t=>t.o==null).length,rkv=+$('#rk').value||0,l5=cl.slice(-5).reduce((a,t)=>a+t.r,0),W=[];let st=0;for(let i=cl.length-1;i>=0&&cl[i].r<0;i--)st++;
+ if(st>=3)W.push('⛔ '+st+' pertes de suite : fais une pause avant de reprendre');
+ if(cl.length>=5&&l5<=-3)W.push('⚠ '+fr(l5,1)+' R sur les 5 derniers trades : réduis la taille');
+ if(op*rkv>3)W.push('⚠ '+op+' trades ouverts × '+fr(rkv)+' % = '+fr(op*rkv)+' % du capital en risque (reste sous 3 %)');
+ $('#js').innerHTML=`<div class="kp"><div>Trades<b>${cl.length}</b></div><div>Taux de réussite<b>${cl.length?fr(w.length/cl.length*100,0)+' %':'—'}</b></div><div>R moyen<b class="${tot>=0?'u':'d'}">${cl.length?fr(tot/cl.length):'—'}</b></div><div>Total R<b class="${tot>=0?'u':'d'}">${cl.length?fr(tot):'—'}</b></div><div>Meilleur actif<b>${best?esc(best[0])+' ('+fr(best[1],1)+' R)':'—'}</b></div></div>`+(W.length?'<div class="d" style="margin:8px 0">'+W.join('<br>')+'</div>':'');
+ $('#jlist').innerHTML=J.length?J.map((t,i)=>{const r=rmult(t);return `<div class="jl"><span class="m">${esc(t.d)}</span><b>${esc(t.c)}</b><span class="${t.s==='Long'?'u':'d'}">${t.s} ${esc(t.e)}</span><span class="m">Stop ${esc(t.x)}</span><span class="${r==null?'m':r>=0?'u':'d'}">${r==null?'ouvert':fr(r)+' R'}</span><span class="m">${esc(t.n||'')}</span><span>${t.o==null?`<button class="btn" data-x="${i}">Clôturer</button> `:''}<button class="btn" data-i="${i}" aria-label="Supprimer">✕</button></span></div>`}).join(''):'<p class="m">Aucun trade enregistré. Le R = gain divisé par le risque pris (distance au stop).</p>';
+ $$('#jlist [data-i]').forEach(b=>b.onclick=()=>{J.splice(+b.dataset.i,1);save('mt_cjournal',J);jr()});
+ $$('#jlist [data-x]').forEach(b=>b.onclick=()=>{const v=prompt('Prix de sortie ?');if(v&&!isNaN(+v)){J[+b.dataset.x].o=+v;save('mt_cjournal',J);jr()}})}
+$('#jf').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));J.unshift({c:f.c.toUpperCase(),s:f.s,e:+f.e,x:+f.x,o:f.o===''?null:+f.o,n:f.n,d:new Date().toLocaleDateString('fr-FR')});save('mt_cjournal',J);e.target.reset();jr()};
+
+/* ===== Inflation US ===== */
+let LWC=null,inflD=null,inflM='yoy',inflT=null;
+const lwc=()=>window.LightweightCharts?Promise.resolve():(LWC=LWC||new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';s.onload=ok;s.onerror=()=>{LWC=null;ko()};document.head.append(s)}));
+const IN_L={cpi:['CPI','#ee7424'],core:['CPI de base','#e8b84a'],pce:['PCE','#5fd39a'],corepce:['PCE de base','#6aa7ff'],be5:['Marché 5 ans','#ee7424'],be10:['Marché 10 ans','#c78cff']};
+const inM=d=>new Date(d).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+async function inflView(){let d=null;try{d=await J2('/api/inflation')}catch{}
+const el=$('#infl');if(!d||!d.series){el.textContent='Données en cours de chargement… réessaie dans quelques secondes.';clearTimeout(inflT);inflT=setTimeout(()=>curL==='infl'&&inflView(),5000);return}
+inflD=d;const S=d.series,tiles=Object.keys(IN_L).filter(k=>S[k]).map(k=>{const l=S[k].last,df=l.v-l.prev,bE=k.startsWith('be');
+return `<div class="tl flat"><b>${IN_L[k][0]}</b> <small>${bE?'marché, quotidien':'sur 1 an'}</small><div class="w">${l.v.toFixed(2)} %</div><small>${df>0?'▲':df<0?'▼':'●'} ${(df>0?'+':'')+df.toFixed(2)} pt vs ${bE?'la veille':'le mois d’avant'}${bE?'':' · '+inM(l.d)}</small></div>`}).join('');
+const n=d.next,nx=n?`⏱ Prochain CPI : <b>${new Date(n.ts*1000).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b> (dans ${Math.max(0,Math.round((n.ts*1000-Date.now())/864e5))} j) · prévu ${n.forecast||'—'} · précédent ${n.previous||'—'}`:'Prochaine publication CPI : pas dans le calendrier pour l’instant.';
+el.innerHTML=`<p style="margin:0 0 6px">${nx}</p><div class="sct2">${tiles}</div><p style="margin:0 0 10px">${d.read||''}</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button class="btn" data-m="yoy">Inflation (sur 1 an)</button><button class="btn" data-m="be">Anticipations du marché</button><span id="inlg" class="m"></span></div>
+<div id="inflc" style="height:340px"></div><p class="m" style="margin:8px 0 0">Les chiffres officiels sortent une fois par mois ; les anticipations du marché bougent chaque jour (données FRED, environ 1 jour de décalage). Ligne pointillée : cible de 2 % de la Fed.</p>`;
+el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{inflM=b.dataset.m;inflDraw()});inflDraw();clearTimeout(inflT);inflT=setTimeout(()=>curL==='infl'&&inflView(),300000)}
+async function inflDraw(){document.querySelectorAll('#infl [data-m]').forEach(b=>{b.style.borderColor=b.dataset.m===inflM?'var(--or)':'transparent'});
+const box=$('#inflc');try{await lwc()}catch{box.textContent='Graphique indisponible : connexion internet requise pour charger la bibliothèque.';return}
+box.replaceChildren();const ks=(inflM==='yoy'?['cpi','core','pce','corepce']:['be5','be10']).filter(k=>inflD.series[k]);
+$('#inlg').innerHTML=ks.map(k=>`<span style="color:${IN_L[k][1]}">● ${IN_L[k][0]}</span>`).join(' &nbsp; ');
+const ch=LightweightCharts.createChart(box,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#8b8b95'},grid:{vertLines:{color:'#232327'},horzLines:{color:'#232327'}},rightPriceScale:{borderColor:'#232327'},timeScale:{borderColor:'#232327'}});
+ks.forEach((k,i)=>{const s=ch.addLineSeries({color:IN_L[k][1],lineWidth:2,title:IN_L[k][0],priceFormat:{type:'custom',minMove:.01,formatter:v=>v.toFixed(2)+' %'}});
+s.setData(inflD.series[k].h.map(([t,v])=>({time:t,value:v})));if(!i)s.createPriceLine({price:2,color:'#8b8b95',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Cible 2 %'})});ch.timeScale().fitContent()}
+
+/* ===== Rotation par secteur ===== */
+let scT=null;const scF=v=>(v>0?'+':'')+v.toFixed(2)+' %',scC=v=>v>0?'scg':v<0?'scr':'';
+const scJ=a=>a.length?a.join(', '):'rien de net';
+async function scView(){let d=null;try{d=await J2('/api/secteurs')}catch{}
+if(!d||!d.rows){$('#scv').textContent='Données en cours de chargement… réessaie dans quelques secondes.';return}
+const c=d.classes;let top='';
+if(c){const V={on:["L\u2019argent prend des risques","Les investisseurs ont confiance : l\u2019argent va vers les actifs à risque.","Côté forex : ça favorise plutôt AUD, NZD et CAD."],
+off:["L\u2019argent se met à l\u2019abri","Les investisseurs ont peur : l\u2019argent va vers les valeurs refuges.","Côté forex : ça favorise plutôt JPY, CHF et USD."],
+mix:["Pas de direction claire","L\u2019argent hésite : mieux vaut être patient.","Côté forex : pas d\u2019avantage net pour le moment."]}[c.mood];
+const W={in:['▲ ENTRE',''],out:['▼ SORT',''],flat:['● STABLE','']};
+top=`<div class="scv0 ${c.mood}"><h2>${V[0]}</h2><p>${V[1]}</p><p style="margin-top:6px">${V[2]}</p></div>
+<div class="sio"><div>▲ <b>L\u2019argent entre dans :</b> ${scJ(c.ins)}</div><div>▼ <b>L\u2019argent sort de :</b> ${scJ(c.outs)}</div></div>
+<div class="sct2">${c.items.map(i=>`<div class="tl ${i.status}"><b>${i.name}</b> <small>${i.sub}</small><div class="w">${W[i.status][0]}</div><small>${scF(i.p5)} sur 5 jours</small></div>`).join('')}</div>
+<p class="m" style="margin:0">Estimation d\u2019après les prix des 5 derniers jours (les vrais flux des fonds ne sont pas publics en direct). Mise à jour automatique.</p>`}
+else top='<p>Données crypto / forex indisponibles pour le moment, réessaie dans un instant.</p>';
+$('#scv').innerHTML=top;
+const mx=Math.max(1,...d.rows.map(r=>Math.abs(r.rel5)));
+$('#sct').innerHTML=d.rows.map(r=>{const w=Math.min(50,Math.abs(r.rel5)/mx*50);const bar=`<span class="scbar"><i style="${r.rel5>=0?'left:50%':'right:50%'};width:${w}%;background:${r.rel5>=0?'#2f9e6e':'#b5485a'}"></i></span>`;
+const bd=r.status==='in'?'Entrées':r.status==='out'?'Sorties':'Neutre';
+return `<tr><td>${r.name} <small>${r.sym} · ${r.grp==='o'?'offensif':'défensif'}</small></td><td>${bar} <span class="${scC(r.rel5)}">${scF(r.rel5)}</span></td><td class="${scC(r.p1)}">${scF(r.p1)}</td><td class="${scC(r.p5)}">${scF(r.p5)}</td><td class="${scC(r.p20)}">${scF(r.p20)}</td><td>×${r.vol.toFixed(2)}${r.confirmed?' ✓':''}</td><td><span class="scbd ${r.status}">${bd}</span></td></tr>`}).join('')}
+$('#scb').onclick=()=>{$('#sc').showModal();scView();clearInterval(scT);scT=setInterval(scView,60000)};
+$('#sc').addEventListener('close',()=>clearInterval(scT));$('#scx').onclick=()=>$('#sc').close();
+/* ===== Rapport du jour ===== */
+let rpT=null;
+async function rpView(){let d=null;try{d=await J2('/api/rapport')}catch{}
+if(!d||!d.sections){$('#rpv').textContent='Rapport en cours de préparation… réessaie dans quelques secondes.';return}
+$('#rpd').textContent=d.date;
+const cl={g:'on',r:'off',a:'mix'}[d.head.c]||'mix';
+const li=i=>`<li class="${esc(i.c||'')}">${esc(i.t)}${i.d?`<small>${esc(i.d)}</small>`:''}</li>`;
+const f=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2);
+const bar=s=>s.bars?`<div style="margin-top:8px">${s.bars.map(b=>{const w=Math.min(50,Math.abs(b.z)/2*50),c=b.st==='in'?'#2fbf71':b.st==='out'?'#ee6b7b':'#8b8b95';return `<div class="fb"><span>${b.kind==='risk'?'⚡':'🛡'} ${esc(b.n)}</span><div class="tr"><i style="${b.z>=0?'left:50%':'right:50%'};width:${w}%;background:${c}"></i></div><em>${b.z>0?'+':''}${b.z.toFixed(1)}</em></div>`}).join('')}<p class="nt">⚡ actif de risque · 🛡 valeur refuge. Barre à droite : l’argent entre ; à gauche : il sort.</p></div>`:'';
+const tab=s=>s.rows?`<table class="tb"><tr><th>Devise</th><th>Aujourd’hui</th><th>24 h</th><th>5 jours</th><th>1 mois</th></tr>${s.rows.map(r=>`<tr><td><b>${r.cur}</b></td>${[r.td,r.d1,r.d5,r.m1].map(v=>`<td class="${v>0?'scg':v<0?'scr':''}">${f(v)}</td>`).join('')}</tr>`).join('')}</table>`:'';
+$('#rpv').innerHTML=`<div class="scv0 ${cl}"><h2>${esc(d.head.t)}</h2><p>${esc(d.head.s)}</p></div>`+
+d.sections.map(s=>`<h3>${esc(s.title)}</h3><ul>${s.items.map(li).join('')}</ul>${tab(s)}${bar(s)}${s.note?`<p class="nt">${esc(s.note)}</p>`:''}`).join('')+
+`<p class="nt" style="margin-top:18px">${esc(d.note)}</p>`}
+$('#rpb').onclick=()=>{$('#rp').showModal();rpView();clearInterval(rpT);rpT=setInterval(rpView,60000)};
+$('#rp').addEventListener('close',()=>clearInterval(rpT));$('#rpx').onclick=()=>$('#rp').close();
+$('#rpt').onclick=async()=>{const b=$('#rpt');b.textContent='Envoi…';try{const r=await tgPost('/api/rapport/envoyer');b.textContent=r.ok?'✓ Envoyé':'✗ '+r.msg}catch{b.textContent='✗ Erreur'}setTimeout(()=>b.textContent='✈ Telegram',4000)};
+/* ===== Faucets (fenetres flottantes) ===== */
+const FCS=[['faucetcrypto','FaucetCrypto','PTC · tâches','https://faucetcrypto.com/dashboard/ptc'],['rollercoin','RollerCoin','minage · jeux','https://rollercoin.com'],['rewardjoy','RewardJoy','pubs','https://www.rewardjoy.com/dashboard/ads_surf'],['simplebits','SimpleBits','','https://simplebits.io/dashboard'],['dutchy','DutchyCorp','auto-faucet','https://autofaucet.dutchycorp.space/login.php'],['cointiply','Cointiply','','https://cointiply.com']];
+const fcApi=()=>window.pywebview&&window.pywebview.api;
+const fcTop=()=>$('#fct').checked;
+function fcOpen(k,i){const a=fcApi();if(a)a.open_site(k,fcTop(),i||0);else window.open(FCS.find(f=>f[0]===k)[3],'fc_'+k,'width=1100,height=780')}
+$('#fcl').innerHTML=FCS.map(f=>`<div class="fcr"><b>${f[1]}</b><small>${f[2]}</small><button class="btn" data-k="${f[0]}">Ouvrir</button></div>`).join('');
+$('#fcl').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)fcOpen(k)};
+$('#fca').onclick=()=>{const a=fcApi();if(a)a.open_all(fcTop());else FCS.forEach((f,i)=>fcOpen(f[0],i))};
+$('#fcc').onclick=()=>{const a=fcApi();if(a)a.close_all()};
+$('#fcb').onclick=()=>$('#fc').showModal();$('#fcx').onclick=()=>$('#fc').close();
+/* ===== Réglages ===== */
+const openSet=()=>{$('#fk').value=FKEY;$('#wl').value=WL.join(', ');$('#al').value=ALR;alLoad();mbLoad();$('#set').showModal()};
+$('#gear').onclick=openSet;$('#wled').onclick=openSet;$('#sx').onclick=()=>$('#set').close();
+$('#ssave').onclick=()=>{ALR=$('#al').value;save('mt_alr',ALR);FIRED={};FKEY=$('#fk').value.trim();const l=$('#wl').value.toUpperCase().split(/[\s,;]+/).filter(s=>/^[A-Z.\-]{1,6}$/.test(s));if(l.length)WL=[...new Set(l)].slice(0,8);save('mt_fkey',FKEY);save('mt_wl',WL);$('#set').close();ST={};REC={};MET={};ERN={};setClass(cls)};
+$('#sclear').onclick=()=>{FKEY='';$('#fk').value='';save('mt_fkey','');ST={};setClass(cls)};
+
+/* ===== Changement de classe d'actifs et flux ===== */
+function stopFeeds(){timers.forEach(clearInterval);timers=[];if(sock){sock.onclose=null;try{sock.close()}catch{}sock=null}gen++}
+const every=(f,ms)=>{f();timers.push(setInterval(f,ms))};
+function startFeeds(){stopFeeds();const g=gen;
+ if(cls==='fx'){every(loadStrength,5000);loadCot();timers.push(setInterval(loadCot,6*H))}
+ else if(cls==='crypto'){cryptoWs(g);every(loadStrength,15000);every(momentum,60000);every(derivs,60000);every(fng,600000);every(glob,300000)}
+ else{if(FKEY){stWs(g);every(stQuotes,60000);every(stSlow,3600000)}else status(false,'Ajoute ta clé Finnhub (⚙) pour les données en direct');loadStrength()}
+ timers.push(setInterval(refresh,15000));setTimeout(()=>{if(g===gen)refresh()},2500)}
+function setClass(c){cls=c;save('mt_cls',c);D=null;SN={};FXP=null;fxSrv=false;built={};tickKey='';wmode='';
+ ['#wf','#wm','#wsc','#wh','#wn','#wc','#csw'].forEach(i=>$(i).replaceChildren());$('#pairs').replaceChildren();
+ $$('#seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===c));
+ $('#stt').textContent=c==='fx'?'Force des devises':c==='crypto'?'Force des cryptos':'Performance des actions';
+ $('#wled').classList.toggle('hide',c!=='stocks');$('#fng').classList.toggle('hide',c!=='crypto');$('#dom').classList.toggle('hide',c!=='crypto');
+ $('#q').placeholder=c==='fx'?'Rechercher un symbole… (ex. EURUSD)':c==='crypto'?'Rechercher un symbole… (ex. PEPE)':'Rechercher un symbole… (ex. AAPL)';
+ cs=new Set(c==='fx'?['USD','EUR','GBP','JPY','CHF','AUD','CAD','NZD']:['USD']);$('#lg').innerHTML=assets().map(a=>`<span><i style="background:${colorOf(a)}"></i>${a}</span>`).join('');
+ docks();strMode(c==='stocks'?'widget':'canvas',c==='stocks'?'st':'');show('L','bias');show('R','cal');rb();ideas();pill();tickRow();startFeeds()}
+$$('#seg button').forEach(b=>b.onclick=()=>b.dataset.c!==cls&&setClass(b.dataset.c));
+/* ===== Matrice macro, sessions, meilleure paire ===== */
+var MULTI=null,SND=false,AC=null,ALR=load('mt_alr',''),FIRED={},LASTB={};
+function beep(f,n){if(!SND||!AC)return;for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.22;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.15)}}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;right:16px;bottom:16px;background:var(--p);border:1px solid var(--or);padding:10px 14px;border-radius:6px;z-index:99';document.body.append(d);setTimeout(()=>d.remove(),6000)}
+function alerts(){ALR.split(/[,\n;]+/).map(s=>s.trim().toUpperCase()).filter(Boolean).forEach(r=>{const m=r.match(/^([A-Z.]{2,10})\s*([<>])\s*([\d.]+)$/);if(!m||FIRED[r])return;const s=m[1],c=s.replace('USDT',''),p=cls==='fx'?FXP&&FXP[s]&&FXP[s].p:cls==='crypto'?T[c]&&T[c].p:ST[s]&&ST[s].p;
+  if(p!=null&&(m[2]==='>'?p>=+m[3]:p<=+m[3])){FIRED[r]=1;beep(988,3);toast(`🔔 ${s} ${m[2]} ${m[3]} (prix ${px(p)})`)}});
+ assets().forEach(a=>{const t=score(a),k=cls+a,v=t>=2?1:t<=-2?-1:0;if(k in LASTB&&LASTB[k]!==v){beep(660,2);toast(`Biais ${a} : ${v>0?'▲ haussier':v<0?'▼ baissier':'neutre'}`)}LASTB[k]=v});if(CALD&&cls==='fx')CALD.forEach(e=>{const dt=Date.parse(e.date)-Date.now(),k='ev'+e.date+e.title;if(e.impact==='High'&&FX.includes(e.country)&&dt>0&&dt<3e5&&!FIRED[k]){FIRED[k]=1;beep(740,2);toast(`⏰ ${e.country} ${e.ft||e.title} dans ${Math.ceil(dt/6e4)} min`)}})}
+$('#snd').onclick=e=>{SND=!SND;if(SND&&!AC)AC=new(window.AudioContext||window.webkitAudioContext)();e.currentTarget.textContent=SND?'🔔':'🔕';e.currentTarget.setAttribute('aria-pressed',SND);beep(880,1)};
+function bestPair(S,n){const el=$('#bp');setTimeout(()=>{document.title='Macro Terminal'+(el.textContent?' · '+el.textContent.split(' · ')[0].replace('Meilleure paire : ',''):'')});if(cls!=='fx'){el.textContent='';return}
+ const r=[...FX].sort((a,b)=>S[b][n-1]-S[a][n-1]),s=r[0],w=r[7],p=P28.find(x=>x===s+w||x===w+s),L=p===s+w;
+ el.innerHTML=p?`Meilleure paire : <b class="${L?'u':'d'}">${L?'Long':'Short'} ${p.slice(0,3)}/${p.slice(3)}</b> · écart ${fr(S[s][n-1]-S[w][n-1],1)}`:''}
+function hmView(){if(cls!=='fx')return;const el=$('#hm');
+ const col=(v,sc)=>{const a=Math.min(1,Math.abs(v)/sc)*.8+.12;return v>=0?`rgba(46,143,104,${a})`:`rgba(192,69,47,${a})`},sg=v=>(v>0?'+':'')+fr(v,2);let h='';
+ if(MULTI){const T=['TD','8H','1D','5D'].filter(t=>MULTI[t]),R=P28.map(p=>{const b=p.slice(0,3),q=p.slice(3),d=T.map(t=>MULTI[t][b]-MULTI[t][q]),s=score(b)-score(q);return{p,d,tot:s+d.reduce((x,v)=>x+Math.sign(v),0)*.5}}).sort((a,b)=>Math.abs(b.tot)-Math.abs(a.tot)).slice(0,10);
+  h+=`<p class="m">Classement des paires par confluence (biais + COT + force sur ${T.join(' / ')}). Clique pour ouvrir le graphique.</p><table class="tb"><thead><tr><th>Paire</th><th>Sens</th>${T.map(t=>`<th>${t}</th>`).join('')}<th>Score</th><th></th></tr></thead><tbody>`+R.map(x=>`<tr style="cursor:pointer" data-s="${x.p}"><td><b>${x.p}</b></td><td class="${x.tot>0?'u':'d'}"><b>${x.tot>0?'Long':'Short'}</b></td>${x.d.map(v=>`<td class="${v>0?'u':'d'}">${v>0?'▲':'▼'}</td>`).join('')}<td>${fr(Math.abs(x.tot),1)}</td><td><button class="btn kcb" data-p="${x.p}" title="Calculer la taille de position">🧮</button></td></tr>`).join('')+'</tbody></table>'+corrWarn(R)+'<div style="height:14px"></div>'}
+ if(MULTI){const T=['TD','8H','1D','5D','1M'].filter(t=>MULTI[t]),sc=Math.max(1e-6,...T.flatMap(t=>FX.map(c=>Math.abs(MULTI[t][c]))));
+  h+=`<p class="m">Force relative des devises sur plusieurs périodes (triée par TD).</p><table class="tb mx"><thead><tr><th>Devise</th>${T.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>`+[...FX].sort((a,b)=>((MULTI.TD||{})[b]||0)-((MULTI.TD||{})[a]||0)).map(c=>`<tr><td>${icon(c)} <b>${c}</b></td>${T.map(t=>`<td style="background:${col(MULTI[t][c],sc)}">${sg(MULTI[t][c])}</td>`).join('')}</tr>`).join('')+'</tbody></table>'}
+ if(FXP){const sc=Math.max(.05,...Object.values(FXP).map(x=>Math.abs(x.c)))*.9;
+  h+=`<p class="m" style="margin-top:14px">Variation 24 h des paires (ligne = devise de base, colonne = devise cotée).</p><table class="tb mx"><thead><tr><th></th>${FX.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+FX.map(b=>`<tr><td><b>${b}</b></td>${FX.map(q=>{if(b===q)return '<td></td>';const x=FXP[b+q],y=FXP[q+b],v=x?x.c:y?-y.c:null;return v==null?'<td></td>':`<td style="background:${col(v,sc)}" title="${b}/${q}">${sg(v)}</td>`}).join('')}</tr>`).join('')+'</tbody></table>';
+  const L=Object.entries(FXP).filter(([,x])=>x.r!=null).sort((a,b)=>b[1].r-a[1].r).slice(0,8);
+  h+=`<p class="m" style="margin-top:14px">Paires les plus volatiles (range 24 h). Clique pour ouvrir le graphique.</p><table class="tb"><thead><tr><th>Paire</th><th>Prix</th><th>24 h</th><th>Range 24 h</th><th>5 j</th></tr></thead><tbody>`+L.map(([p,x])=>`<tr style="cursor:pointer" data-s="${p}"><td><b>${p}</b></td><td>${x.p}</td><td class="${x.c>=0?'u':'d'}">${sg(x.c)} %</td><td>${fr(x.r)} %</td><td class="${(x.w||0)>=0?'u':'d'}">${x.w==null?'—':sg(x.w)+' %'}</td></tr>`).join('')+'</tbody></table>'}
+ if(!h)h='<p class="m">Lance lancer.bat pour alimenter la matrice (données du serveur local).</p>';
+ el.innerHTML=h;$('#hmsub').textContent=FXP?'Serveur local · temps réel':'';
+ $$('#hm [data-s]').forEach(e=>e.onclick=()=>openChart(chartSym(e.dataset.s)));
+ $$('#hm .kcb').forEach(b=>b.onclick=e=>{e.stopPropagation();$('#kp').value=b.dataset.p;$('#calc').hidden=false;calcRun()})}
+function mom(S,a,n){return S[a][n-1]-S[a][Math.max(0,n-1-Math.round(n/12))]}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const i='1234567'.indexOf(e.key);
+ if(i>=0){const b=$('#tf').children[i];if(b)b.click()}else if(e.key==='s'||e.key==='S')$('#snd').click();else if(e.key==='n'||e.key==='N')$('#cjump').click();else if(e.key==='c'||e.key==='C')$('#kbtn').click()});
+var CORR=null,LAST=0;
+const loadCorr=()=>J2('/api/corr').then(d=>{CORR=d}).catch(()=>{});
+function corrWarn(R){if(!CORR)return '';const w=[],T=R.slice(0,8);for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j],c=(CORR[a.p]||{})[b.p]||0;if(Math.sign(a.tot)*Math.sign(b.tot)*c>=.7)w.push(`${a.p} ${a.tot>0?'▲':'▼'} / ${b.p} ${b.tot>0?'▲':'▼'} <b>${fr(Math.abs(c),2)}</b>`)}
+ return w.length?`<p class="m" style="padding:6px 2px"><b class="d">⚠ Même pari (corrélés sur 1 mois) :</b> ${w.slice(0,6).join(' · ')}. Ne les cumule pas : le risque s'additionne.</p>`:'<p class="m" style="padding:6px 2px">✓ Aucune paire du top 8 n\'est fortement corrélée.</p>'}
+function pipUSD(p){const q=p.slice(3),v=1e5*(q==='JPY'?.01:.0001);if(q==='USD')return v;const r=FXP&&(FXP[q+'USD']?FXP[q+'USD'].p:FXP['USD'+q]?1/FXP['USD'+q].p:null);return r?v*r:null}
+function calcRun(){const c=+$('#kc').value,r=+$('#kr').value,s=+$('#ks').value,t=+$('#kt').value,p=$('#kp').value,pv=pipUSD(p),o=$('#ko');save('mt_k',[c,r,s,t,p].join('|'));
+ if(!pv){o.textContent='Prix indisponible (le serveur local doit tourner).';return}if(!(c>0&&r>0&&s>0)){o.textContent='Renseigne capital, risque et stop.';return}
+ const k=c*r/100,l=k/(s*pv);o.innerHTML=`Risque <b>${fr(k,0)} $</b><br>Taille <b>${fr(l,2)} lot</b> (${fr(Math.round(l*1e5),0)} unités)<br>Objectif <b>${fr(s*t,0)} pips</b> → <b class="u">+${fr(k*t,0)} $</b>`}
+(function(){const d=document.createElement('div'),k=String(load('mt_k','10000|1|20|2|EURUSD')).split('|');d.id='calc';d.hidden=true;d.style.cssText='position:fixed;right:16px;top:56px;width:290px;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:14px;z-index:90;font-size:13px';
+ d.innerHTML=`<style>#calc input,#calc select{width:100%;box-sizing:border-box;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:5px;padding:6px;margin:3px 0 8px}</style><b>Calculateur de position</b><button class="btn" id="kx" style="float:right" aria-label="Fermer">✕</button><label>Capital (USD)<input id="kc" type="number" value="${k[0]}"></label><label>Risque (%)<input id="kr" type="number" step="0.1" value="${k[1]}"></label><label>Stop (pips)<input id="ks" type="number" value="${k[2]}"></label><label>Ratio R:R<input id="kt" type="number" step="0.5" value="${k[3]}"></label><label>Paire<select id="kp">${P28.map(p=>`<option${p===k[4]?' selected':''}>${p}</option>`).join('')}</select></label><div id="ko" style="line-height:1.7"></div>`;
+ document.body.append(d);d.oninput=calcRun;$('#kx').onclick=()=>{d.hidden=true};$('#kbtn').onclick=()=>{d.hidden=!d.hidden;calcRun()}})();
+setInterval(()=>{const a=LAST?(Date.now()-LAST)/1e3:null,el=$('#lv');if(a==null){el.innerHTML='<b style="color:#c9b13a">●</b> connexion…';return}el.innerHTML=`<b style="color:${a<30?'#2fa36b':a<90?'#e08a2f':'#d0453a'}">●</b> ${a<90?'EN DIRECT '+Math.round(a)+' s':'HORS LIGNE'}`},2000);
+function sess(){const d=new Date(),h=d.getUTCHours()+d.getUTCMinutes()/60,open=d.getUTCDay()%6!==0;
+ $('#ses').innerHTML=[['Tokyo',0,9],['Londres',7,16],['New York',12,21]].map(([n,a,b])=>`<i class="${open&&h>=a&&h<b?'on':''}">${n}</i>`).join('')+`<i>${d.toUTCString().slice(17,22)} UTC</i>`}
+sess();setInterval(sess,30000);
+$('#ctv').onclick=()=>{CALV=CALV==='nat'?'inv':'nat';save('mt_calv',CALV);cal()};$('#cjump').onclick=()=>calNat(false,true);
+loadCorr();setInterval(loadCorr,3e5);loadCal();setInterval(()=>{loadCal().then(()=>{calAlerts();if(curR==='cal'&&CALV==='nat')calNat(true)})},20000);setInterval(()=>{if(curR==='cal'&&CALV==='nat'&&CALD)calNat(true)},30000);
+
+/* ===== Feu vert (macro + géopolitique) ===== */
+var FV=null;
+const FVE={g:'🟢',a:'🟠',r:'🔴'};
+const fvAgo=ts=>{const m=Math.max(0,Math.round((Date.now()/1e3-ts)/60));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'};
+function fvBadge(){const b=$('#fv');if(!FV){b.className='pill fv';b.textContent='🚦 hors ligne';b.title='Serveur local injoignable';return}
+ b.className='pill fv '+FV.verdict;b.textContent=FVE[FV.verdict]+' '+FV.label;b.title=FV.sub}
+async function loadFV(){let d=null;try{d=await J2('/api/feuvert')}catch{}
+ const old=FV&&FV.verdict;FV=d;fvBadge();
+ if(d&&old&&old!==d.verdict){if(d.verdict==='g'){beep(988,3);toast('🟢 FEU VERT : conditions réunies pour trader')}else if(old==='g'){beep(520,2);toast(FVE[d.verdict]+' Feu vert terminé : '+d.why)}}
+ if(curR==='fv')fvView()}
+function fvView(){const el=$('#fvb');if(!FV){el.innerHTML='<p class="m">Serveur local injoignable : lance Macro Terminal (lancer.bat).</p>';return}
+ const d=FV,tag={geo:['Géopolitique','w'],macro:['Macro',''],data:['Chiffre','']};
+ let h=`<div class="fvh"><span class="fvl big ${d.verdict}"></span><div><b style="font-size:20px">${esc(d.label)}</b><div class="m">${esc(d.sub)}${d.since?` · depuis ${fvAgo(d.since)}`:''}</div></div></div>`;
+ h+=d.criteria.map(c=>`<div class="fvc"><span class="fvl ${c.s}"></span><div><b>${esc(c.name)}</b><div class="m">${esc(c.detail)}</div></div></div>`).join('');
+ if(d.ctx&&d.ctx.length)h+='<p class="m" style="margin:12px 0 4px">Contexte du marché <span class="m">(variation du jour · survole pour comprendre)</span></p><div style="display:flex;gap:6px;flex-wrap:wrap">'+d.ctx.map(x=>`<span class="chip" style="background:var(--bg);border:1px solid var(--ln)" title="${esc(x.tip)}">${esc(x.n)} <b>${fr(x.p,x.p>=100?0:2)}</b> <span class="${x.c>=0?'u':'d'}">${x.c>=0?'+':''}${fr(x.c)} %</span></span>`).join('')+'</div>';
+ if(d.pair)h+=`<p class="m" style="margin:12px 0 2px">Où chercher (force relative des devises) : <b class="${d.pair.dir==='Long'?'u':'d'}">${d.pair.dir} ${esc(d.pair.sym.slice(0,3))}/${esc(d.pair.sym.slice(3))}</b>, à confirmer avec ton Smart Bias.</p>`;
+ h+=`<p style="margin:16px 0 4px"><b>Infos retenues</b> <span class="m">(géopolitique, banques centrales, chiffres macro · gardées 48 h)</span></p>`;
+ h+=d.news.length?d.news.map(n=>{const t=tag[n.tag]||['',''],c=n.tag==='geo'?(n.w<0?'u':'w'):'';return `<div class="fvn"><time>${fvAgo(n.ts)}</time><span class="chip ${c}">${t[0]}</span><span>${esc(n.fr||n.title)}${n.info?` <span class="m">· ${esc(n.info)}</span>`:''}</span></div>`}).join(''):'<p class="m">Aucune info importante pour le moment.</p>';
+ h+='<p class="m" style="margin-top:14px">Ce feu dit si les conditions sont propices (pas d\'annonce proche, pas de choc géopolitique, volatilité calme, direction lisible). Il ne prédit pas le sens du marché, et il réagit aux titres après leur publication. Seuils réglables dans feuvert.py.</p>';
+ el.innerHTML=h}
+$('#fv').onclick=()=>show('R','fv');$('#fv').onkeydown=e=>{if(e.key==='Enter')show('R','fv')};
+loadFV();setInterval(loadFV,15000);
+function nxEv(){const el=$('#nxe');if(!CALD){el.textContent='⏱ …';return}const t0=Date.now(),e=CALD.filter(x=>x.impact==='High'&&FX.includes(x.country)&&Date.parse(x.date)>t0).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0];
+ if(!e){el.textContent='⏱ Aucune annonce majeure';return}const m=Math.ceil((Date.parse(e.date)-t0)/6e4),d=m<60?m+' min':m<1440?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):Math.floor(m/1440)+' j';
+ el.textContent='⏱ '+e.country+' '+(e.ft||e.title).slice(0,22)+' · '+d;el.style.color=m<=30?'#ff6b6b':m<=60?'#e8b04a':''}
+$('#nxe').onclick=()=>show('R','cal');$('#nxe').onkeydown=e=>{if(e.key==='Enter')show('R','cal')};setInterval(nxEv,5000);
+const bootc=setInterval(()=>{if(CALD){clearInterval(bootc);nxEv()}else loadCal().then(()=>{if(CALD&&curR==='cal'&&CALV==='nat')calNat(true)})},3000);
+READY=true;setClass(cls);
+
+/* ===== Alertes Telegram (serveur local) ===== */
+const tgPost=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+async function alLoad(){let c=null;try{c=await J2('/api/alertes')}catch{}
+ if(!c){$('#tgm').textContent='Serveur local injoignable.';return}
+ $('#tgt').value='';$('#tgh').textContent=c.has_token?'(jeton enregistré)':'';$('#tgc').value=c.chat_id||'';
+ $('#tga').checked=!!c.annonces;$('#tgf').checked=!!c.feuvert;$('#tgp').checked=!!c.prix;$('#tgi').value=c.impact||'High';$('#tgb').value=c.avant_min??5;
+ $('#tgl').value=(c.niveaux||[]).map(n=>`${n.sym}${n.op}${n.val}${n.done?' ✓':''}`).join(', ');
+ $('#tgg').innerHTML=(c.log&&c.log.length)?'Dernières alertes : '+c.log.slice(0,4).map(x=>esc(new Date(x.ts*1e3).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' '+x.text.split('\n')[0])).join(' · '):''}
+async function alSave(){const niv=[];($('#tgl').value.toUpperCase().split(/[,\n;]+/)).forEach(r=>{const m=r.trim().match(/^([A-Z]{6})\s*([<>])\s*(\d+(?:[.,]\d+)?)\s*(✓?)$/);if(m)niv.push({sym:m[1],op:m[2],val:m[3].replace(',','.'),done:!!m[4]})});
+ const b={annonces:$('#tga').checked,feuvert:$('#tgf').checked,prix:$('#tgp').checked,impact:$('#tgi').value,avant_min:+$('#tgb').value||0,niveaux:niv,chat_id:$('#tgc').value.trim()};
+ if($('#tgt').value.trim())b.token=$('#tgt').value.trim();
+ try{await tgPost('/api/alertes',b)}catch{}}
+$('#ssave').addEventListener('click',alSave);
+$('#tgd').onclick=async()=>{await alSave();$('#tgm').textContent='Recherche…';const r=await tgPost('/api/alertes/detect');$('#tgm').textContent=r.ok?'✓ Chat trouvé : '+r.msg:r.msg;if(r.ok)$('#tgc').value=r.msg};
+$('#tgx').onclick=async()=>{await alSave();$('#tgm').textContent='Envoi…';const r=await tgPost('/api/alertes/test');$('#tgm').textContent=r.ok?'✓ Message envoyé sur ton téléphone':r.msg};
+
+/* ===== Mobile : acces telephone + navigation ===== */
+async function mbLoad(){let c=null;try{c=await J2('/api/mobile')}catch{}
+ const i=$('#mbi');if(!c){$('#mbo').disabled=true;i.textContent='Réglage disponible depuis le PC uniquement.';return}
+ $('#mbo').disabled=false;$('#mbo').checked=c.on;
+ i.innerHTML=c.on?(`<div>Adresse : <b>${esc(c.url)}</b></div><div>Code : <b>${esc(c.code)}</b></div>${c.qr?`<div style="margin-top:8px;display:inline-block;border-radius:6px;overflow:hidden">${c.qr}</div>`:'<div>QR code indisponible (installe « segno » : pip install segno) : tape l\'adresse sur ton téléphone.</div>'}`+(c.restart?'<div class="d" style="margin-top:6px">⚠ Redémarre l\'application pour appliquer ce changement.</div>':'')):(c.restart?'<span class="d">⚠ Redémarre l\'application pour couper l\'accès.</span>':'Désactivé.')}
+$('#mbo').onchange=async e=>{await tgPost('/api/mobile',{on:e.target.checked});mbLoad()};
+$('#mbn').onclick=async()=>{await tgPost('/api/mobile',{renew:true});mbLoad()};
+/* ===== Fed en direct : video integree + traduction vocale + phrases cles ===== */
+const FED_CH='UCAzhpt9DmG6PnHXjmJTvRGQ';
+const fedId=u=>{u=(u||'').trim();if(!u)return'';const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);return m?m[1]:''};
+const fedSrc=()=>{const v=fedId(load('mt_fedvid','')),b='autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ return v?`https://www.youtube.com/embed/${v}?${b}`:`https://www.youtube.com/embed/live_stream?channel=${FED_CH}&${b}`};
+let fedOn=false,fedRec=null,fedSpk=0,fedUntil=0,fedQ=[],fedPoll=null;
+const fedMsg=t=>{$('#fdi').textContent=t||''};
+const fedVol=n=>{try{$('#fdf').contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[n]}),'https://www.youtube.com')}catch{}};
+function fedLoad(){const f=$('#fdf');f.src=fedSrc();f.dataset.on=1;$('#fdu').value=load('mt_fedvid','');$('#fdy').href='https://www.youtube.com/channel/'+FED_CH+'/live'}
+function fedOpen(){$('#fed').hidden=false;$('#fed').classList.remove('min');if(!$('#fdf').dataset.on)fedLoad();fedRefresh();clearInterval(fedPoll);fedPoll=setInterval(fedRefresh,5000)}
+function fedClose(){fedListen(false);fedQ=[];try{speechSynthesis.cancel()}catch{}fedSpk=0;clearInterval(fedPoll);$('#fed').hidden=true;const f=$('#fdf');f.src='about:blank';delete f.dataset.on}
+async function fedRefresh(){let d=null;try{d=await J2('/api/fed/session')}catch{}if(!d)return;
+ const t=x=>new Date(x*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ $('#fdl').innerHTML=d.segments.slice(-8).reverse().map(x=>`<li class="${x.tone||(x.score>=3?'k':'')}">${esc(x.fr||x.en)}<small>${t(x.ts)} · ${esc(x.en)}</small></li>`).join('')||'<li class="m">Appuie sur « Traduire » quand la conférence commence.</li>';
+ $('#fdk').innerHTML=d.key.slice().reverse().map(x=>`<li class="${x.tone||'k'}"><b>${esc(x.who)}</b> ${t(x.ts)} : « ${esc(x.fr||x.en)} »<small>${esc(x.en)}${x.tone?' · '+(x.tone==='hawk'?'hawkish (restrictif)':'dovish (accommodant)'):''}</small></li>`).join('')||'<li class="m">Aucune pour l’instant.</li>';
+ $('#fds').textContent=d.segments.length?d.segments.length+' phrases':''}
+function fedSay(t){if(!('speechSynthesis' in window))return;fedQ.push(t);while(fedQ.length>3)fedQ.shift();if(!fedSpk)fedNext()}
+function fedNext(){const t=fedQ.shift();if(!t){fedSpk=0;fedUntil=Date.now()+700;fedVol(100);return}
+ fedSpk=1;if($('#fdd').checked)fedVol(20);
+ const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.15;const v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;
+ u.onend=u.onerror=()=>setTimeout(fedNext,120);speechSynthesis.speak(u)}
+async function fedSend(t){if(!t||t.length<8)return;
+ try{const r=await tgPost('/api/fed/segment',{text:t,who:$('#fdw').value||'Fed'});(r.added||[]).forEach(x=>{if(x.fr&&$('#fdo').checked)fedSay(x.fr)});fedRefresh()}catch{fedMsg('Serveur injoignable.')}}
+function fedListen(on){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#fdr');
+ if(!on){fedOn=false;try{fedRec&&fedRec.stop()}catch{}b.setAttribute('aria-pressed','false');b.textContent='🎤 Traduire';return}
+ if(!SR){fedMsg('Cette fenêtre ne gère pas la reconnaissance vocale. Clique « Ouvrir dans le navigateur » : ça marche dans Edge / Chrome.');return}
+ const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(!x.isFinal)continue;
+  if($('#fdp').checked&&(fedSpk||Date.now()<fedUntil))continue;fedSend(x[0].transcript.trim())}};
+ r.onerror=e=>{const m={'not-allowed':'Micro refusé : autorise le micro pour cette page.','service-not-allowed':'Micro refusé : autorise le micro pour cette page.','network':'Reconnaissance vocale indisponible (réseau). Essaie dans le navigateur.','audio-capture':'Aucun micro détecté.'}[e.error];
+  if(m){fedMsg(m);fedListen(false)}};
+ r.onend=()=>{if(fedOn)setTimeout(()=>{try{r.start()}catch{}},250)};
+ fedRec=r;fedOn=true;try{r.start()}catch{}b.setAttribute('aria-pressed','true');b.textContent='⏹ Arrêter';fedMsg('Écoute en cours (anglais → français)…')}
+$('#fdb').onclick=()=>$('#fed').hidden?fedOpen():fedClose();
+$('#fdx').onclick=fedClose;$('#fdm').onclick=()=>$('#fed').classList.toggle('min');
+$('#fdr').onclick=()=>fedListen(!fedOn);
+$('#fdg').onclick=()=>{save('mt_fedvid',$('#fdu').value.trim());fedLoad();fedMsg(fedId($('#fdu').value)||!$('#fdu').value.trim()?'':'Lien non reconnu : le direct de la chaîne est utilisé.')};
+$('#fdn').onclick=async()=>{if(confirm('Effacer les phrases de la session ?')){try{await tgPost('/api/fed/reset')}catch{}fedRefresh()}};
+$('#fdz').onclick=()=>{const u=location.origin+'/?fed=1';const a=fcApi();a&&a.open_browser?a.open_browser(u):window.open(u,'_blank')};
+(()=>{const p=$('#fed'),h=$('#fdh');let sx,sy,ox,oy,d=0;
+ h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=p.getBoundingClientRect();p.style.left=r.left+'px';p.style.top=r.top+'px';p.style.right=p.style.bottom='auto';sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;d=1;h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(!d)return;p.style.left=Math.max(0,Math.min(innerWidth-80,ox+e.clientX-sx))+'px';p.style.top=Math.max(0,Math.min(innerHeight-40,oy+e.clientY-sy))+'px'});
+ h.addEventListener('pointerup',()=>{d=0})})();
+if(new URLSearchParams(location.search).get('fed'))fedOpen();
+$$('#mnav button').forEach(b=>b.onclick=()=>{const w=$('.ws');w.classList.remove('m-l','m-r');w.classList.add(b.dataset.m);$$('#mnav button').forEach(x=>x.setAttribute('aria-selected',x===b));if(b.dataset.m==='m-l')setTimeout(draw,0)});
+</script>
+</body>
+</html>
