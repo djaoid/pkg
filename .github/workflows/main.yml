@@ -1,0 +1,31 @@
+name: Construire l'app iOS
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Trouver le projet
+        run: |
+          find . -not -path "./.git/*" -maxdepth 3 | head -40
+          P=$(find . -name project.yml -not -path "./.git/*" | head -1)
+          if [ -z "$P" ]; then echo "ERREUR : project.yml absent du depot"; exit 1; fi
+          echo "DIR=$(dirname $P)" >> $GITHUB_ENV
+      - name: Projet
+        run: cd "$DIR" && xcodegen generate
+      - name: Compiler
+        run: |
+          cd "$DIR"
+          xcodebuild -project MacroTerminal.xcodeproj -scheme MacroTerminal -configuration Release \
+            -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Fabriquer le ipa
+        run: |
+          mkdir Payload
+          cp -R "$DIR/build/Build/Products/Release-iphoneos/MacroTerminal.app" Payload/
+          zip -qr MacroTerminal.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacroTerminal-ipa
+          path: MacroTerminal.ipa
