@@ -1,0 +1,16 @@
+name: MacroTerminal
+options:
+  bundleIdPrefix: com.macroterminal
+targets:
+  MacroTerminal:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources: [MacroTerminal]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.macroterminal.app
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_CFBundleDisplayName: Macro Terminal
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: "1"
