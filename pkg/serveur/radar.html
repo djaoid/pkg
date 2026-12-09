@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090a">
+<link rel="icon" href="/journal-icon.svg">
+<title>Macro Terminal · Radar</title>
+<style>
+:root{--bg:#09090a;--p:#111113;--ln:#232327;--tx:#ececef;--mu:#8b8b95;--or:#ee7424;--ok:#2fbf71;--am:#f0a73a;--ko:#e5484d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));max-width:1180px;margin-inline:auto}
+button,a,input{font:inherit}a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top h1{font-size:19px;margin:0;flex:1;letter-spacing:-.3px}
+.btn{background:var(--p);color:var(--mu);border:1px solid var(--ln);border-radius:7px;padding:7px 12px;display:inline-block;cursor:pointer}.btn:hover{color:var(--tx)}
+.btn[aria-pressed=true]{color:var(--tx);border-color:var(--or)}
+.m{color:var(--mu);font-size:12px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}.live i{width:8px;height:8px;border-radius:50%;background:#555}.live.ok i{background:var(--ok)}.live.late i{background:var(--am)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.chip{background:var(--p);border:1px solid var(--ln);border-radius:7px;padding:6px 10px;font-size:12px;color:var(--mu)}
+.chip.g{color:var(--ok);border-color:var(--ok)}.chip.a{color:var(--am);border-color:var(--am)}.chip.r{color:var(--ko);border-color:var(--ko)}
+.bar label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.bar input{width:84px;background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+.seg{margin-left:auto;display:flex;gap:6px}
+.b{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+.b h2{font-size:14px;margin:0 0 10px}.b h2 span{font-weight:400;color:var(--mu);font-size:12px;margin-left:6px}
+.g{color:var(--ok)}.a{color:var(--am)}.r{color:var(--ko)}.Long{color:var(--ok)}.Short{color:var(--ko)}
+#pause div{border:1px solid var(--ko);color:var(--ko);border-radius:7px;padding:8px 12px;margin-top:10px;background:rgba(229,72,77,.1)}
+#top{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.card{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.card .h b{font-size:18px}.card .sc{font-size:26px;font-weight:700;color:var(--or)}
+.card ul{margin:0;padding-left:16px;color:var(--mu);font-size:12.5px}
+.lv{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.7}
+.act{display:flex;gap:8px;margin-top:auto}
+.go{flex:1;text-align:center;background:var(--or);color:#111;border-radius:7px;padding:8px;font-weight:600}
+.act .btn{flex:1;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{color:var(--mu);font-weight:500;font-size:11px}th,td{padding:6px 6px;border-top:1px solid var(--ln);text-align:right}th:first-child,td:first-child{text-align:left}
+.t{text-align:left}th.t,td.t{text-align:left}
+.sb{display:inline-block;height:6px;background:var(--or);border-radius:3px;vertical-align:middle;margin-right:6px}
+.wrap{overflow-x:auto}.wrap table{min-width:640px}
+.empty{color:var(--mu);font-size:13px}
+.x{background:none;border:0;color:var(--mu);cursor:pointer;padding:0 6px}
+</style>
+</head>
+<body>
+<div class="top"><h1>🎯 Radar <span class="m" id="upd">chargement…</span></h1>
+  <span class="live" id="live"><i></i><span>connexion…</span></span>
+  <a class="btn" href="/">₿ Crypto</a><a class="btn" href="/forex">Forex</a><a class="btn" href="/journal">📈 Journal</a><a class="btn" href="/taux">📊 Taux</a></div>
+<div class="bar">
+  <span class="chip" id="fv">Feu vert Forex : …</span><span class="chip" id="cfv">Feu vert crypto : …</span>
+  <label>Capital $<input id="cap" type="number" value="1000" min="0" inputmode="decimal"></label>
+  <label>Risque %<input id="rk" type="number" value="1" step="0.1" min="0" inputmode="decimal"></label>
+  <button class="btn" id="nt" type="button">🔔 Alertes</button>
+  <span class="seg"><button class="btn" data-c="" aria-pressed="true">Tout</button><button class="btn" data-c="Forex" aria-pressed="false">Forex</button><button class="btn" data-c="Crypto" aria-pressed="false">Crypto</button></span>
+</div>
+<div id="pause" role="alert"></div>
+<section class="b"><h2>Les meilleures opportunités du moment <span>3 maximum, sans doublon d’exposition · les alertes Telegram suivent aussi</span></h2><div id="top" class="empty">Chargement des prix… (la première fois, compte 20 à 60 s)</div></section>
+<section class="b"><h2>Trades suivis <span>alertes Telegram à 1R, au stop et à l’objectif, même page fermée</span></h2><div class="wrap" id="trk"></div><div class="m" id="trs"></div></section>
+<section class="b"><h2>Toutes les paires, classées</h2><div class="wrap" id="all"></div></section>
+<section class="b"><h2>Fiabilité des règles <span>test sur 60 jours, règles simplifiées, sans la force des devises</span></h2><div id="bt" class="empty">Calcul en cours…</div></section>
+<p class="m">Le Radar classe des setups : il ne prédit pas le marché. Une opportunité est un filtre, pas une garantie.</p>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NM={g:"vert",a:"orange",r:"rouge"},VC={Prendre:"g",Surveiller:"a",Éviter:"r"};
+let D=null,F="",seen=null;
+try{$("cap").value=localStorage.getItem("rd_cap")||1000;$("rk").value=localStorage.getItem("rd_rk")||1}catch(e){}
+function notify(m){try{if(Notification.permission=="granted")new Notification("Radar",{body:m});const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),250)}catch(e){}}
+async function post(b){const r=await fetch("/api/radar/suivre",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok){alert((await r.json()).error||"Erreur");return false}return true}
+function size(r,u){const f=(r.cls=="Forex"?D.fv:D.cfv)=="a"?.5:1,risk=(+$("cap").value||0)*(+$("rk").value||0)/100*f,q=(u||r.u)*risk;
+return(r.cls=="Forex"?`${(q/1e5).toFixed(2)} lot`:`${q>=1?q.toFixed(2):q.toPrecision(2)} ${r.sym.slice(0,-3)}`)+` (risque ${risk.toFixed(2)} $${f<1?", réduit : feu vert orange":""})`}
+const jr=r=>"/journal?pair="+encodeURIComponent(r.cls=="Crypto"?r.sym.slice(0,-3)+"/USDT":r.sym)+"&side="+r.dir+"&entry="+r.price+"&stop="+r.stop+"&fv="+((r.cls=="Forex"?D.fv:D.cfv)||"");
+function draw(){if(!D)return;const PZ=D.pause||[];
+$("pause").innerHTML=PZ.map(p=>`<div>Pause conseillée : ${esc(p)}</div>`).join("");
+const rows=D.rows.filter(r=>!F||r.cls==F),top=rows.filter(r=>r.top&&!PZ.length),fol=new Set(D.track.map(t=>t.sym));
+$("top").className="";$("top").innerHTML=top.length?top.map(r=>`<div class="card"><div class="h"><b>${r.sym} <span class="${r.dir}">${r.dir}</span></b><span class="sc">${r.score}</span></div>
+<ul>${r.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul><div class="lv">Entrée ${r.price} · Stop ${r.stop} · Objectif ${r.target} · <b class="g">R/R 1:${r.rr}</b><br>Break-even à 1R : ${r.tp1}<br>Taille : ${size(r)}${r.ent?`<br>Ou ordre limite ${r.ent} · Stop ${r.sl} · R/R 1:${r.rl}<br>Taille limite : ${size(r,r.ul)}`:""}<br><span class="m">Prix : ${esc(r.src)}</span></div>
+<div class="act"><a class="go" href="${jr(r)}">Noter dans le journal</a><button class="btn" data-s="${r.sym}" ${fol.has(r.sym)?"disabled":""}>${fol.has(r.sym)?"Suivi":"Suivre (alertes)"}</button></div></div>`).join(""):'<div class="empty">'+(PZ.length?"Aucune opportunité : respecte ta pause.":"Aucune paire ne remplit toutes les conditions pour l’instant. Mieux vaut attendre.")+"</div>";
+$("all").innerHTML='<table><tr><th>Paire</th><th>Type</th><th>Sens</th><th>Score</th><th>R/R</th><th>Verdict</th><th class="t">Pourquoi</th></tr>'+rows.map(r=>{const an=r.why.find(w=>w.startsWith("Annonce"));return`<tr><td>${r.sym}</td><td>${r.cls}</td><td class="${r.dir}">${r.dir}</td><td><span class="sb" style="width:${r.score*.6}px"></span>${r.score}</td><td>1:${r.rr}</td><td class="${VC[r.verdict]}">${r.verdict}</td><td class="t">${esc(r.why[0])}${an?" · "+esc(an):""}</td></tr>`}).join("")+"</table>";
+const b=D.bt||{},L={all:"Toutes les entrées",trend:"Dans le sens de la tendance 1 h",filt:"Tendance + R/R ≥ 2 (règles du Radar)"};
+$("bt").className="";$("bt").innerHTML=b.all?'<table><tr><th>Filtre</th><th>Trades</th><th>Gagnés</th><th>R moyen</th></tr>'+Object.keys(L).map(k=>b[k]?`<tr><td>${L[k]}</td><td>${b[k].n}</td><td>${b[k].win} %</td><td class="${b[k].avg>0?"g":"r"}">${b[k].avg}</td></tr>`:"").join("")+"</table>":"Calcul en cours…";
+const ts=D.tstats||{};
+$("trk").innerHTML=D.track.length?'<table><tr><th>Paire</th><th>Sens</th><th>Entrée</th><th>Stop</th><th>Objectif</th><th>Prix</th><th>État</th><th></th></tr>'+D.track.map(t=>`<tr><td>${t.sym}</td><td class="${t.dir}">${t.dir}</td><td>${t.entry}</td><td>${t.stop}</td><td>${t.target}</td><td>${t.p??"–"}</td><td>${t.be?"1R atteint : stop à l’entrée":"En cours"}</td><td><button class="x" data-t="${t.id}" aria-label="Retirer">✕</button></td></tr>`).join("")+"</table>":'<div class="empty">Aucun trade suivi.</div>';
+$("trs").textContent=ts.n?`Terminés : ${ts.n} · gagnés ${ts.rate} % · total ${ts.net>0?"+":""}${ts.net} R (hors trades que tu as retirés)`:""}
+function head(){const age=D?Date.now()/1000-D.updated:null;$("live").className="live "+(age==null?"":age<120?"ok":"late");$("live").lastChild.textContent=age==null?"en attente du premier calcul":age<120?"à jour":"données en retard";
+if(D){$("upd").textContent="mis à jour il y a "+Math.round(age)+" s";$("fv").textContent="Feu vert Forex : "+(NM[D.fv]||"inconnu");$("fv").className="chip "+(D.fv||"");$("cfv").textContent="Feu vert crypto : "+(NM[D.cfv]||"inconnu");$("cfv").className="chip "+(D.cfv||"")}}
+async function load(){try{const r=await fetch("/api/radar"),d=await r.json();
+if(!d.ready){$("top").textContent=d.err?"Erreur de calcul : "+d.err:"Chargement des prix… (la première fois, compte 20 à 60 s)";return}
+const nt=d.rows.filter(x=>x.top&&!(d.pause||[]).length).map(x=>x.sym+x.dir);if(seen)nt.forEach(k=>{if(!seen.has(k))notify("Nouvelle opportunité : "+k)});seen=new Set(nt);D=d;head();draw()}catch(e){$("top").textContent="Serveur injoignable : relance le Macro Terminal."}}
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{F=b.dataset.c;document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x==b));draw()});
+["cap","rk"].forEach(k=>$(k).oninput=()=>{try{localStorage.setItem("rd_"+k,$(k).value)}catch(e){}draw()});
+$("nt").onclick=()=>{try{Notification.requestPermission()}catch(e){}};
+$("top").onclick=async e=>{const s=e.target.dataset.s;if(s&&await post({op:"follow",sym:s}))load()};
+$("trk").onclick=async e=>{const i=e.target.dataset.t;if(i&&await post({op:"remove",id:i}))load()};
+load();setInterval(load,10000);setInterval(head,1000);
+</script>
+</body>
+</html>
